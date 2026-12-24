@@ -55,16 +55,18 @@
         font-family: "Avenir Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
-      main { max-width: 1024px; margin: 0 auto; padding: 16px 16px 40px; }
+      main { max-width: 1024px; margin: 0 auto; padding: 12px 12px 36px; }
+      @media (min-width: 640px) { main { padding: 16px 16px 40px; } }
       h2 { font-size: 1.125rem; margin: 0; }
       p { margin: 0; }
       .money { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
       .dim { color: var(--dim); }
       .small { font-size: 0.875rem; }
-      .card { background: var(--surface); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-      .dashed-card { background: var(--surface); border: 2px dashed var(--border); border-radius: var(--radius); padding: 16px; }
-      @media (min-width: 640px) { .dashed-card { padding: 20px; } }
-      section { margin-bottom: 24px; }
+      .card { background: var(--surface); border-radius: var(--radius); padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+      .dashed-card { background: var(--surface); border: 2px dashed var(--border); border-radius: var(--radius); padding: 14px; }
+      @media (min-width: 640px) { .card { padding: 16px; } .dashed-card { padding: 20px; } }
+      section { margin-bottom: 16px; }
+      @media (min-width: 640px) { section { margin-bottom: 24px; } }
       .btn {
         display: inline-flex; align-items: center; justify-content: center; gap: 8px;
         min-height: 48px; padding: 12px 24px; border-radius: var(--radius);
@@ -96,24 +98,34 @@
       .preview-side { flex: 1; min-width: 220px; }
       .preview-name { font-weight: 600; font-size: .875rem; word-break: break-all; }
 
-      .hero { background: var(--accent); color: var(--on-accent); border-radius: var(--radius); padding: 20px; }
-      .hero-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+      .hero { background: var(--accent); color: var(--on-accent); border-radius: var(--radius); padding: 16px; }
+      .hero-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 10px; }
       .hero-label { font-size: .875rem; opacity: .8; }
-      .hero-total { font-size: 2.5rem; font-weight: 700; line-height: 1.15; }
-      @media (min-width: 640px) { .hero-total { font-size: 3rem; } }
+      .hero-total { font-size: clamp(1.6rem, 7.6vw, 2.5rem); font-weight: 700; line-height: 1.15; }
       .hero-sub { font-size: .875rem; opacity: .8; margin-top: 4px; }
-      .stamp { transform: rotate(-2deg); border: 2px dashed currentColor; border-radius: 8px; padding: 8px 12px; text-align: center; }
-      .stamp-label { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-      .stamp-value { font-size: 1.25rem; font-weight: 700; }
-      .stamp-pct { font-size: .875rem; }
-      .paid-check { margin-top: 16px; border-top: 1px dashed rgba(127,127,127,.55); padding-top: 12px; font-size: .875rem; }
+      .stamp { transform: rotate(-2deg); border: 2px dashed currentColor; border-radius: 8px; padding: 5px 8px; text-align: center; }
+      .stamp-label { font-size: .625rem; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+      .stamp-value { font-size: 1rem; font-weight: 700; }
+      .stamp-pct { font-size: .72rem; }
+      .paid-check { margin-top: 12px; border-top: 1px dashed rgba(127,127,127,.55); padding-top: 10px; font-size: .875rem; }
+      @media (min-width: 640px) {
+        .hero { padding: 20px; }
+        .hero-top { gap: 16px; }
+        .hero-total { font-size: 3rem; }
+        .stamp { padding: 8px 12px; }
+        .stamp-label { font-size: .75rem; }
+        .stamp-value { font-size: 1.25rem; }
+        .stamp-pct { font-size: .875rem; }
+        .paid-check { margin-top: 16px; padding-top: 12px; }
+      }
 
-      .layout { display: grid; gap: 24px; }
+      .layout { display: grid; gap: 16px; }
       @media (min-width: 1024px) {
-        .layout { grid-template-columns: 1fr 330px; align-items: start; }
+        .layout { grid-template-columns: 1fr 330px; gap: 24px; align-items: start; }
         .side-panel { position: sticky; top: 16px; }
       }
-      .items-list { display: grid; gap: 16px; margin-top: 16px; }
+      .items-list { display: grid; gap: 12px; margin-top: 14px; }
+      @media (min-width: 640px) { .items-list { gap: 16px; margin-top: 16px; } }
       .item-head { display: flex; align-items: flex-start; gap: 8px; }
       .item-name {
         flex: 1; min-width: 0; font: inherit; font-size: 1rem; font-weight: 600; color: var(--text);
@@ -125,7 +137,8 @@
         color: var(--dim); font-size: 1.4rem; line-height: 1; cursor: pointer; border-radius: 8px;
       }
       .remove-btn:disabled { opacity: .3; cursor: default; }
-      .item-fields { display: grid; grid-template-columns: 96px 1fr; gap: 12px; margin-top: 12px; align-items: end; }
+      .item-fields { display: grid; grid-template-columns: 124px 1fr; gap: 10px; margin-top: 12px; align-items: end; }
+      @media (min-width: 640px) { .item-fields { grid-template-columns: 120px 1fr; gap: 12px; } }
       .field-label { display: flex; justify-content: space-between; align-items: baseline; font-size: .875rem; color: var(--dim); margin-bottom: 4px; }
       .field-hint { font-size: .75rem; font-weight: 600; color: var(--green); }
       .money-box {
@@ -150,26 +163,29 @@
       .money-box.is-off { background: var(--surface-alt); }
       .money-box.is-off .money-input, .money-box.is-off .money-prefix, .money-box.is-off .money-suffix { opacity: .4; }
       .money-box.is-off .money-input { cursor: not-allowed; }
-      /* Setinhas para aumentar/diminuir a quantidade */
-      .qty-stepper { display: flex; align-items: center; gap: 2px; padding: 0 3px 0 10px; }
-      .qty-stepper .qty-input { flex: 1; min-width: 0; }
-      .qty-btns { display: flex; flex-direction: column; flex-shrink: 0; }
+      /* Setinhas (agora − e +) para aumentar/diminuir a quantidade */
+      .qty-stepper { display: flex; align-items: center; padding: 0 2px; gap: 0; }
+      .qty-stepper .qty-input { flex: 1; min-width: 0; text-align: center; padding-left: 0; padding-right: 0; }
       .step-btn {
-        width: 24px; height: 21px; padding: 0; border: 0; border-radius: 6px; background: transparent;
-        color: var(--text); opacity: .6; font: inherit; font-size: .8rem; line-height: 1; cursor: pointer;
+        flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+        width: 36px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent;
+        color: var(--accent); font: inherit; font-size: 1.35rem; font-weight: 600; line-height: 1; cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
       }
-      .step-btn:hover { background: var(--surface-alt); color: var(--text); }
+      .step-btn:hover { background: var(--surface-alt); }
       .step-btn:active { background: var(--border); }
-      .step-btn:disabled { opacity: .3; cursor: default; background: transparent; }
+      .step-btn:disabled { opacity: .25; cursor: default; background: transparent; }
+      .step-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
       .field-help { margin-top: 4px; font-size: .75rem; color: var(--dim); line-height: 1.35; }
       .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); vertical-align: middle; }
       .seg-btn {
         border: 0; background: transparent; color: var(--dim); font: inherit; font-size: .75rem; font-weight: 700;
-        padding: 4px 9px; min-height: 30px; min-width: 34px; cursor: pointer; line-height: 1;
+        padding: 4px 8px; min-height: 30px; min-width: 32px; cursor: pointer; line-height: 1;
       }
       .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-      .item-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; align-items: end; }
-      @media (max-width: 360px) { .item-extra { grid-template-columns: 1fr; } }
+      .item-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; align-items: end; }
+      @media (min-width: 640px) { .item-extra { gap: 12px; margin-top: 12px; } }
+      @media (max-width: 340px) { .item-extra { grid-template-columns: 1fr; } }
       .item-extra .field-label { align-items: center; gap: 6px; min-height: 30px; margin-bottom: 6px; }
       .money-input, .qty-input {
         width: 100%; min-width: 0; min-height: 44px; font: inherit; font-size: 1rem; color: var(--text);
@@ -177,7 +193,8 @@
       }
       .qty-box { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
       .qty-box:focus-within { border-color: var(--accent); }
-      .item-result { margin-top: 16px; border-top: 1px dashed var(--border); padding-top: 12px; }
+      .item-result { margin-top: 12px; border-top: 1px dashed var(--border); padding-top: 10px; }
+      @media (min-width: 640px) { .item-result { margin-top: 16px; padding-top: 12px; } }
       .item-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: .875rem; color: var(--dim); }
       .item-breakdown { margin: 10px 0 0; display: grid; gap: 4px; font-size: .875rem; }
       .item-breakdown .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -194,17 +211,19 @@
         border: 2px dashed var(--border); background: transparent; font: inherit;
         font-weight: 600; color: var(--accent); cursor: pointer;
       }
-      .side-fields { display: grid; gap: 16px; margin-top: 16px; }
+      .side-fields { display: grid; gap: 12px; margin-top: 12px; }
+      @media (min-width: 640px) { .side-fields { gap: 16px; margin-top: 16px; } }
       .readonly-box {
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
         background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius);
         padding: 10px 12px; min-height: 46px; font-size: .875rem; color: var(--dim);
       }
-      .readonly-box strong { font-size: 1rem; font-weight: 700; color: var(--text); }
-      .totals { margin: 20px 0 0; border-top: 1px dashed var(--border); padding-top: 16px; display: grid; gap: 6px; font-size: .875rem; }
+      .readonly-box strong { font-size: 1rem; font-weight: 700; color: var(--text); white-space: nowrap; }
+      .totals { margin: 16px 0 0; border-top: 1px dashed var(--border); padding-top: 14px; display: grid; gap: 6px; font-size: .875rem; }
+      @media (min-width: 640px) { .totals { margin-top: 20px; padding-top: 16px; } }
       .totals .row { display: flex; justify-content: space-between; gap: 12px; }
       .totals dt { color: var(--dim); }
-      .totals dd { margin: 0; }
+      .totals dd { margin: 0; white-space: nowrap; }
       .totals .green dt, .totals .green dd { color: var(--green); }
       .totals .grand { border-top: 1px solid var(--border); padding-top: 8px; font-size: 1rem; font-weight: 700; }
       .totals .grand dt { color: var(--text); }
@@ -218,14 +237,26 @@
       @media (prefers-reduced-motion: reduce) { .stamp { transform: none; } }
 
       /* Barra do topo com o botão de instalação */
-      .app-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-      .app-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .app-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; margin-bottom: 12px; }
+      @media (min-width: 640px) { .app-bar { gap: 12px; margin-bottom: 16px; } }
+      .app-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      @media (min-width: 640px) { .app-brand { gap: 12px; } }
       .app-logo {
-        width: 42px; height: 42px; flex-shrink: 0; border-radius: 11px; background: var(--accent); color: var(--on-accent);
-        display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.35rem; line-height: 1;
+        width: 36px; height: 36px; flex-shrink: 0; border-radius: 10px; background: var(--accent); color: var(--on-accent);
+        display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; line-height: 1;
       }
-      .app-name { font-size: 1rem; font-weight: 700; }
-      .install-btn { min-height: 44px; padding: 10px 18px; }
+      .app-name { font-size: 1rem; font-weight: 700; line-height: 1.2; }
+      .app-bar .small { font-size: .75rem; }
+      @media (min-width: 640px) {
+        .app-logo { width: 42px; height: 42px; border-radius: 11px; font-size: 1.35rem; }
+        .app-bar .small { font-size: .875rem; }
+      }
+      .install-btn { min-height: 40px; padding: 8px 12px; gap: 6px; font-size: .875rem; }
+      .install-btn svg { width: 18px; height: 18px; }
+      @media (min-width: 640px) {
+        .install-btn { min-height: 44px; padding: 10px 18px; gap: 8px; font-size: 1rem; }
+        .install-btn svg { width: 20px; height: 20px; }
+      }
 
       /* Compras anteriores */
       .history-section { margin-top: 24px; }
@@ -256,7 +287,7 @@
           <span class="app-logo" aria-hidden="true">%</span>
           <div>
             <p class="app-name">Desconto por Item</p>
-            <p class="small dim">Calculadora de desconto por item</p>
+            <p class="small dim">Calculadora de desconto</p>
           </div>
         </div>
         <button type="button" class="btn btn-primary install-btn" id="install-btn" hidden>
@@ -270,10 +301,9 @@
       <section class="dashed-card" id="drop-zone" aria-label="Atualizar pela câmera ou imagem">
         <h2>Atualizar pela câmera ou imagem</h2>
         <p class="small dim" style="margin-top:4px">
-          Tire uma foto da compra com a câmera e a calculadora atualiza na hora —
-          ou envie um print ou foto já salva. A leitura é feita no aparelho, por
-          OCR, então confira os valores depois: itens, preços, desconto, cupons,
-          frete e total pago são lidos e atualizados abaixo.
+          Tire uma foto da compra ou envie uma imagem já salva. A leitura é feita no
+          aparelho, por OCR: confira os valores depois — itens, preços, descontos,
+          cupons, frete e total pago são atualizados abaixo.
         </p>
         <input type="file" id="file-input" accept="image/*" class="sr-only" aria-label="Enviar imagem da compra" />
         <input type="file" id="camera-input" accept="image/*" capture="environment" class="sr-only" aria-label="Tirar foto da compra com a câmera" />
@@ -332,7 +362,7 @@
         <!-- Itens -->
         <section aria-label="Itens da compra" style="margin-bottom:0">
           <h2>Itens</h2>
-          <p class="small dim" style="margin-top:2px">Em cada item você pode informar o desconto (% ou R$) e o frete (R$), usar as setinhas para mudar a quantidade e a chavinha para ligar ou desligar o desconto e o frete. O cupom global é aplicado a todos os itens.</p>
+          <p class="small dim" style="margin-top:2px">Em cada item você pode informar o desconto (% ou R$) e o frete (R$), usar os botões − e + para mudar a quantidade e a chavinha para ligar ou desligar o desconto e o frete. O cupom global é aplicado a todos os itens.</p>
           <div class="items-list" id="items"></div>
           <button type="button" class="add-btn" id="add-item">+ Adicionar item</button>
         </section>
@@ -807,12 +837,10 @@
         '<div class="item-fields">' +
           '<div><span class="field-label">Qtd.</span>' +
             '<span class="qty-box qty-stepper">' +
+              '<button type="button" class="step-btn" data-action="qty-down" aria-label="Diminuir a quantidade do item ' + (i + 1) + '" title="Diminuir quantidade"' + (item.quantity <= 1 ? " disabled" : "") + '>−</button>' +
               '<input class="qty-input money" data-field="quantity" inputmode="numeric" ' +
                 'aria-label="Quantidade do item ' + (i + 1) + '" value="' + item.quantity + '" />' +
-              '<span class="qty-btns">' +
-                '<button type="button" class="step-btn" data-action="qty-up" aria-label="Aumentar a quantidade do item ' + (i + 1) + '" title="Aumentar quantidade">▴</button>' +
-                '<button type="button" class="step-btn" data-action="qty-down" aria-label="Diminuir a quantidade do item ' + (i + 1) + '" title="Diminuir quantidade"' + (item.quantity <= 1 ? " disabled" : "") + '>▾</button>' +
-              '</span>' +
+              '<button type="button" class="step-btn" data-action="qty-up" aria-label="Aumentar a quantidade do item ' + (i + 1) + '" title="Aumentar quantidade">+</button>' +
             '</span></div>' +
           '<label><span class="field-label" data-role="price-label">' + (item.quantity > 1 ? "Preço unitário" : "Preço") + '</span>' +
             '<span class="money-box"><span class="money-prefix money">R$</span>' +

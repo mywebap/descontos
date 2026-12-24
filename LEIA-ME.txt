@@ -24,7 +24,7 @@ Como usar no computador:
      funciona, mas não instala e não tem modo offline.
 
 Como os valores são calculados:
-  - Cada item tem: quantidade (com setinhas para aumentar/diminuir),
+  - Cada item tem: quantidade (com botões − e + para diminuir/aumentar),
     preço, desconto/cupom da loja (% ou R$) e frete (R$). Cada um desses
     dois últimos tem uma chavinha para ligar/desligar sem perder o valor
     digitado. O desconto em % é sobre o preço do item (quantidade x preço);
