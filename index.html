@@ -1,0 +1,1693 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0d3b3e" />
+    <meta name="description" content="Reparte o desconto total de uma compra proporcionalmente entre os itens e mostra quanto cada item fica depois do desconto." />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Desconto por Item" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d3b3e'/%3E%3Ctext x='50' y='70' font-size='58' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3E%25%3C/text%3E%3C/svg%3E" />
+    <title>Calculadora de Desconto por Item</title>
+    <style id="app-style">
+      :root {
+        color-scheme: light dark;
+        --bg: #eef1f2;
+        --surface: #ffffff;
+        --surface-alt: #f4f7f7;
+        --text: #1c2426;
+        --dim: #5b6a6d;
+        --border: #d5dedd;
+        --accent: #0d3b3e;
+        --on-accent: #ffffff;
+        --green: #15803d;
+        --green-bg: #e7f4ec;
+        --amber: #b45309;
+        --amber-bg: #fdf1e0;
+        --radius: 12px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101617;
+          --surface: #1a2224;
+          --surface-alt: #212c2e;
+          --text: #edf3f3;
+          --dim: #9db0b2;
+          --border: #31403f;
+          --accent: #7fd1c0;
+          --on-accent: #0a2e30;
+          --green: #4ade80;
+          --green-bg: #14301f;
+          --amber: #fbbf24;
+          --amber-bg: #3a2a10;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Avenir Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      main { max-width: 1024px; margin: 0 auto; padding: 16px 16px 40px; }
+      h2 { font-size: 1.125rem; margin: 0; }
+      p { margin: 0; }
+      .money { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+      .dim { color: var(--dim); }
+      .small { font-size: 0.875rem; }
+      .card { background: var(--surface); border-radius: var(--radius); padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+      .dashed-card { background: var(--surface); border: 2px dashed var(--border); border-radius: var(--radius); padding: 16px; }
+      @media (min-width: 640px) { .dashed-card { padding: 20px; } }
+      section { margin-bottom: 24px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 48px; padding: 12px 24px; border-radius: var(--radius);
+        border: 1px solid transparent; font: inherit; font-weight: 600; cursor: pointer;
+        background: transparent; color: var(--accent); text-decoration: none;
+      }
+      .btn-primary { background: var(--accent); color: var(--on-accent); }
+      .btn-outline { border-color: var(--border); background: var(--surface); }
+      .btn-ghost { color: var(--dim); padding: 12px; }
+      .btn:disabled { opacity: .55; cursor: default; }
+      .btn-row { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+      @media (min-width: 640px) { .btn-row { flex-direction: row; flex-wrap: wrap; } }
+      .msg { margin-top: 16px; border-radius: var(--radius); padding: 12px 16px; font-size: .875rem; }
+      .msg-ok { background: var(--green-bg); color: var(--green); }
+      .msg-error { background: var(--amber-bg); color: var(--amber); }
+      .msg-info { background: var(--surface-alt); color: var(--dim); }
+      [hidden] { display: none !important; }
+      details { margin-top: 14px; }
+      summary { cursor: pointer; font-weight: 600; color: var(--accent); min-height: 36px; display: flex; align-items: center; }
+      details ol, details ul { margin: 8px 0 4px; padding-left: 22px; line-height: 1.55; font-size: .9375rem; }
+      details li { margin-bottom: 6px; }
+      code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; background: var(--surface-alt); padding: 1px 5px; border-radius: 5px; }
+      pre.ocr-text {
+        white-space: pre-wrap; word-break: break-word; background: var(--surface-alt);
+        border-radius: var(--radius); padding: 12px; font-size: .8125rem; max-height: 260px; overflow: auto;
+      }
+      .preview-wrap { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+      .preview-img { max-height: 160px; max-width: 100%; width: auto; border-radius: 8px; border: 1px solid var(--border); object-fit: contain; }
+      .preview-side { flex: 1; min-width: 220px; }
+      .preview-name { font-weight: 600; font-size: .875rem; word-break: break-all; }
+
+      .hero { background: var(--accent); color: var(--on-accent); border-radius: var(--radius); padding: 20px; }
+      .hero-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+      .hero-label { font-size: .875rem; opacity: .8; }
+      .hero-total { font-size: 2.5rem; font-weight: 700; line-height: 1.15; }
+      @media (min-width: 640px) { .hero-total { font-size: 3rem; } }
+      .hero-sub { font-size: .875rem; opacity: .8; margin-top: 4px; }
+      .stamp { transform: rotate(-2deg); border: 2px dashed currentColor; border-radius: 8px; padding: 8px 12px; text-align: center; }
+      .stamp-label { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+      .stamp-value { font-size: 1.25rem; font-weight: 700; }
+      .stamp-pct { font-size: .875rem; }
+      .paid-check { margin-top: 16px; border-top: 1px dashed rgba(127,127,127,.55); padding-top: 12px; font-size: .875rem; }
+
+      .layout { display: grid; gap: 24px; }
+      @media (min-width: 1024px) {
+        .layout { grid-template-columns: 1fr 330px; align-items: start; }
+        .side-panel { position: sticky; top: 16px; }
+      }
+      .items-list { display: grid; gap: 16px; margin-top: 16px; }
+      .item-head { display: flex; align-items: flex-start; gap: 8px; }
+      .item-name {
+        flex: 1; min-width: 0; font: inherit; font-size: 1rem; font-weight: 600; color: var(--text);
+        background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 8px 6px; outline: none;
+      }
+      .item-name:focus { border-color: var(--border); background: var(--surface-alt); }
+      .remove-btn {
+        flex-shrink: 0; width: 40px; height: 40px; border: 0; background: transparent;
+        color: var(--dim); font-size: 1.4rem; line-height: 1; cursor: pointer; border-radius: 8px;
+      }
+      .remove-btn:disabled { opacity: .3; cursor: default; }
+      .item-fields { display: grid; grid-template-columns: 96px 1fr; gap: 12px; margin-top: 12px; align-items: end; }
+      .field-label { display: flex; justify-content: space-between; align-items: baseline; font-size: .875rem; color: var(--dim); margin-bottom: 4px; }
+      .field-hint { font-size: .75rem; font-weight: 600; color: var(--green); }
+      .money-box {
+        display: flex; align-items: center; gap: 4px; background: var(--surface);
+        border: 1px solid var(--border); border-radius: var(--radius); padding: 0 12px;
+      }
+      .money-box:focus-within { border-color: var(--accent); }
+      .money-prefix, .money-suffix { font-size: .875rem; color: var(--dim); }
+      .money-suffix { flex-shrink: 0; }
+      /* Chavinha liga/desliga do desconto e do frete dentro da caixa de texto */
+      .switch {
+        position: relative; flex-shrink: 0; width: 34px; height: 20px; padding: 0; margin-right: 2px;
+        border: 0; border-radius: 999px; background: #c3ccd0; cursor: pointer; transition: background .15s;
+      }
+      .switch[aria-checked="true"] { background: var(--accent); }
+      .switch-knob {
+        position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%;
+        background: #fff; transition: transform .15s; pointer-events: none;
+      }
+      .switch[aria-checked="true"] .switch-knob { transform: translateX(14px); }
+      .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .money-box.is-off { background: var(--surface-alt); }
+      .money-box.is-off .money-input, .money-box.is-off .money-prefix, .money-box.is-off .money-suffix { opacity: .4; }
+      .money-box.is-off .money-input { cursor: not-allowed; }
+      /* Setinhas para aumentar/diminuir a quantidade */
+      .qty-stepper { display: flex; align-items: center; gap: 2px; padding: 0 3px 0 10px; }
+      .qty-stepper .qty-input { flex: 1; min-width: 0; }
+      .qty-btns { display: flex; flex-direction: column; flex-shrink: 0; }
+      .step-btn {
+        width: 24px; height: 21px; padding: 0; border: 0; border-radius: 6px; background: transparent;
+        color: var(--text); opacity: .6; font: inherit; font-size: .8rem; line-height: 1; cursor: pointer;
+      }
+      .step-btn:hover { background: var(--surface-alt); color: var(--text); }
+      .step-btn:active { background: var(--border); }
+      .step-btn:disabled { opacity: .3; cursor: default; background: transparent; }
+      .field-help { margin-top: 4px; font-size: .75rem; color: var(--dim); line-height: 1.35; }
+      .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); vertical-align: middle; }
+      .seg-btn {
+        border: 0; background: transparent; color: var(--dim); font: inherit; font-size: .75rem; font-weight: 700;
+        padding: 4px 9px; min-height: 30px; min-width: 34px; cursor: pointer; line-height: 1;
+      }
+      .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+      .item-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; align-items: end; }
+      @media (max-width: 360px) { .item-extra { grid-template-columns: 1fr; } }
+      .item-extra .field-label { align-items: center; gap: 6px; min-height: 30px; margin-bottom: 6px; }
+      .money-input, .qty-input {
+        width: 100%; min-width: 0; min-height: 44px; font: inherit; font-size: 1rem; color: var(--text);
+        background: transparent; border: 0; outline: none; text-align: right; padding: 8px 0;
+      }
+      .qty-box { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+      .qty-box:focus-within { border-color: var(--accent); }
+      .item-result { margin-top: 16px; border-top: 1px dashed var(--border); padding-top: 12px; }
+      .item-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: .875rem; color: var(--dim); }
+      .item-breakdown { margin: 10px 0 0; display: grid; gap: 4px; font-size: .875rem; }
+      .item-breakdown .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+      .item-breakdown dt { color: var(--dim); }
+      .item-breakdown dd { margin: 0; text-align: right; white-space: nowrap; }
+      .item-breakdown .green dt, .item-breakdown .green dd { color: var(--green); }
+      .item-breakdown .subtotal { border-top: 1px dotted var(--border); padding-top: 6px; margin-top: 2px; font-weight: 600; }
+      .item-breakdown .subtotal dt { color: var(--text); }
+      .item-breakdown .grand { border-top: 1px solid var(--border); padding-top: 6px; margin-top: 4px; font-size: 1.05rem; font-weight: 700; }
+      .item-breakdown .grand dt { color: var(--text); }
+      .item-unit { display: block; font-size: .875rem; color: var(--dim); font-weight: 400; }
+      .add-btn {
+        width: 100%; margin-top: 16px; min-height: 52px; border-radius: var(--radius);
+        border: 2px dashed var(--border); background: transparent; font: inherit;
+        font-weight: 600; color: var(--accent); cursor: pointer;
+      }
+      .side-fields { display: grid; gap: 16px; margin-top: 16px; }
+      .readonly-box {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius);
+        padding: 10px 12px; min-height: 46px; font-size: .875rem; color: var(--dim);
+      }
+      .readonly-box strong { font-size: 1rem; font-weight: 700; color: var(--text); }
+      .totals { margin: 20px 0 0; border-top: 1px dashed var(--border); padding-top: 16px; display: grid; gap: 6px; font-size: .875rem; }
+      .totals .row { display: flex; justify-content: space-between; gap: 12px; }
+      .totals dt { color: var(--dim); }
+      .totals dd { margin: 0; }
+      .totals .green dt, .totals .green dd { color: var(--green); }
+      .totals .grand { border-top: 1px solid var(--border); padding-top: 8px; font-size: 1rem; font-weight: 700; }
+      .totals .grand dt { color: var(--text); }
+      .full-btn { width: 100%; margin-top: 20px; }
+      .side-actions { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+      .link-btn { border: 0; background: transparent; font: inherit; font-size: .875rem; font-weight: 600; color: var(--accent); cursor: pointer; padding: 10px 4px; min-height: 40px; }
+      .link-btn.dim-btn { color: var(--dim); font-weight: 400; }
+      .confirm-btn { border: 0; border-radius: 8px; background: var(--amber-bg); color: var(--amber); font: inherit; font-size: .875rem; font-weight: 600; padding: 10px 14px; min-height: 40px; cursor: pointer; }
+      .save-note { margin-top: 8px; font-size: .75rem; color: var(--dim); }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      @media (prefers-reduced-motion: reduce) { .stamp { transform: none; } }
+
+      /* Barra do topo com o botão de instalação */
+      .app-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+      .app-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+      .app-logo {
+        width: 42px; height: 42px; flex-shrink: 0; border-radius: 11px; background: var(--accent); color: var(--on-accent);
+        display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.35rem; line-height: 1;
+      }
+      .app-name { font-size: 1rem; font-weight: 700; }
+      .install-btn { min-height: 44px; padding: 10px 18px; }
+
+      /* Compras anteriores */
+      .history-section { margin-top: 24px; }
+      .history-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+      .history-item {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px;
+      }
+      .history-info { flex: 1; min-width: 180px; }
+      .history-title { font-weight: 600; font-size: .9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+      .history-meta { font-size: .8125rem; color: var(--dim); margin-top: 2px; }
+      .history-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+      .history-btn {
+        border: 1px solid var(--border); background: var(--surface); color: var(--accent);
+        font: inherit; font-size: .875rem; font-weight: 600; border-radius: 8px; padding: 8px 14px; min-height: 40px; cursor: pointer;
+      }
+      .history-btn.danger { border-color: transparent; background: transparent; color: var(--dim); font-weight: 400; padding: 8px 10px; }
+
+      /* Créditos */
+      .credits { text-align: center; font-size: .8125rem; color: var(--dim); margin-top: 8px; padding: 12px 0 4px; }
+      .credits strong { color: var(--text); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <header class="app-bar">
+        <div class="app-brand">
+          <span class="app-logo" aria-hidden="true">%</span>
+          <div>
+            <p class="app-name">Desconto por Item</p>
+            <p class="small dim">Calculadora de desconto por item</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary install-btn" id="install-btn" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Instalar app
+        </button>
+      </header>
+      <p class="msg msg-info" id="install-hint" role="status" hidden style="margin:0 0 16px"></p>
+
+      <!-- Atualizar pela câmera ou imagem -->
+      <section class="dashed-card" id="drop-zone" aria-label="Atualizar pela câmera ou imagem">
+        <h2>Atualizar pela câmera ou imagem</h2>
+        <p class="small dim" style="margin-top:4px">
+          Tire uma foto da compra com a câmera e a calculadora atualiza na hora —
+          ou envie um print ou foto já salva. A leitura é feita no aparelho, por
+          OCR, então confira os valores depois: itens, preços, desconto, cupons,
+          frete e total pago são lidos e atualizados abaixo.
+        </p>
+        <input type="file" id="file-input" accept="image/*" class="sr-only" aria-label="Enviar imagem da compra" />
+        <input type="file" id="camera-input" accept="image/*" capture="environment" class="sr-only" aria-label="Tirar foto da compra com a câmera" />
+
+        <div class="btn-row" id="image-actions">
+          <button type="button" class="btn btn-primary" id="camera-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            Tirar foto e atualizar
+          </button>
+          <button type="button" class="btn btn-outline" id="file-btn">Escolher imagem da compra</button>
+        </div>
+
+        <div class="preview-wrap" id="preview-wrap" hidden>
+          <img class="preview-img" id="preview-img" alt="Imagem da compra selecionada" />
+          <div class="preview-side">
+            <p class="preview-name" id="preview-name"></p>
+            <p class="small dim" style="margin-top:2px">Ao atualizar, os itens e valores atuais serão substituídos pelos da imagem.</p>
+            <div class="btn-row" style="margin-top:12px">
+              <button type="button" class="btn btn-primary" id="read-btn">Ler imagem e atualizar tudo</button>
+              <button type="button" class="btn btn-outline" id="retake-btn">Tirar outra foto</button>
+              <button type="button" class="btn btn-outline" id="swap-btn">Trocar imagem</button>
+              <button type="button" class="btn btn-ghost" id="cancel-img-btn">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+        <p class="msg" id="img-msg" role="status" hidden></p>
+        <details id="ocr-details" hidden>
+          <summary>Texto lido da imagem</summary>
+          <pre class="ocr-text" id="ocr-text"></pre>
+        </details>
+      </section>
+
+      <!-- Resumo -->
+      <section class="hero" aria-label="Resumo">
+        <div class="hero-top">
+          <div>
+            <p class="hero-label">Total depois do desconto</p>
+            <p class="hero-total money" id="hero-total">R$ 0,00</p>
+            <p class="hero-sub money" id="hero-sub"></p>
+          </div>
+          <div class="stamp" id="stamp" hidden>
+            <p class="stamp-label" id="stamp-label">Você economizou</p>
+            <p class="stamp-value money" id="stamp-value"></p>
+            <p class="stamp-pct money" id="stamp-pct"></p>
+          </div>
+        </div>
+        <p class="paid-check" id="paid-check" hidden></p>
+      </section>
+
+      <p class="msg msg-error" id="neg-alert" role="alert" style="margin:-8px 0 24px" hidden>
+        O cupom é maior que o valor dos itens, por isso o total ficou negativo. Confira o cupom e os preços.
+      </p>
+
+      <div class="layout">
+        <!-- Itens -->
+        <section aria-label="Itens da compra" style="margin-bottom:0">
+          <h2>Itens</h2>
+          <p class="small dim" style="margin-top:2px">Em cada item você pode informar o desconto (% ou R$) e o frete (R$), usar as setinhas para mudar a quantidade e a chavinha para ligar ou desligar o desconto e o frete. O cupom global é aplicado a todos os itens.</p>
+          <div class="items-list" id="items"></div>
+          <button type="button" class="add-btn" id="add-item">+ Adicionar item</button>
+        </section>
+
+        <!-- Desconto, cupom e frete -->
+        <section class="card side-panel" aria-label="Desconto, cupom e frete" style="margin-bottom:0">
+          <h2>Desconto, cupom e frete</h2>
+          <div class="side-fields">
+            <div class="readonly-box">
+              <span>Soma Desc/Cupom das Lojas</span>
+              <strong class="money" id="sum-item-discounts">R$ 0,00</strong>
+            </div>
+            <div>
+              <span class="field-label">
+                <span>Cupom Global</span>
+                <span class="seg" role="group" aria-label="Tipo de cupom global">
+                  <button type="button" class="seg-btn" id="coupon-type-percent" data-action="coupon-type" data-type="percent" aria-pressed="true">%</button>
+                  <button type="button" class="seg-btn" id="coupon-type-amount" data-action="coupon-type" data-type="amount" aria-pressed="false">R$</button>
+                </span>
+              </span>
+              <span class="money-box">
+                <span class="money-prefix money" id="coupon-unit-prefix" hidden>R$</span>
+                <input class="money-input money" id="in-coupon" inputmode="decimal" placeholder="0,00" aria-label="Cupom de desconto global" />
+                <span class="money-suffix money" id="coupon-unit-suffix">%</span>
+              </span>
+              <p class="field-help" id="coupon-hint">Equivale a 0% do Valor Total (R$ 0,00)</p>
+            </div>
+            <div class="readonly-box">
+              <span>Soma dos fretes</span>
+              <strong class="money" id="sum-item-freight">R$ 0,00</strong>
+            </div>
+            <label>
+              <span class="field-label">Total pago (para conferir)</span>
+              <span class="money-box"><span class="money-prefix money">R$</span>
+                <input class="money-input money" id="in-paid" inputmode="decimal" placeholder="0,00" aria-label="Total pago (para conferir)" />
+              </span>
+            </label>
+          </div>
+
+          <dl class="totals money">
+            <div class="row"><dt>Total sem Desconto</dt><dd id="t-subtotal"></dd></div>
+            <div class="row green"><dt>Soma Desc/Cupom das Lojas</dt><dd id="t-discounts"></dd></div>
+            <div class="row green"><dt>Cupom Global</dt><dd id="t-coupon"></dd></div>
+            <div class="row"><dt>Soma dos fretes</dt><dd id="t-freight"></dd></div>
+            <div class="row grand"><dt>Total com Desconto</dt><dd id="t-total"></dd></div>
+          </dl>
+
+          <button type="button" class="btn btn-primary full-btn" id="copy-btn">Copiar resumo</button>
+
+          <div class="side-actions" id="side-actions">
+            <button type="button" class="link-btn" id="new-btn">Nova compra</button>
+            <button type="button" class="link-btn dim-btn" id="clear-all-btn">Apagar todos os dados</button>
+          </div>
+          <div class="side-actions" id="confirm-wrap" hidden>
+            <span class="small">Apagar tudo e começar outra compra? A compra atual fica guardada em “Compras anteriores”.</span>
+            <span>
+              <button type="button" class="confirm-btn" id="confirm-yes">Apagar</button>
+              <button type="button" class="link-btn dim-btn" id="confirm-no">Cancelar</button>
+            </span>
+          </div>
+          <div class="side-actions" id="clear-confirm-wrap" hidden>
+            <span class="small">Apagar a compra atual e todas as compras anteriores deste aparelho? Não dá para desfazer.</span>
+            <span>
+              <button type="button" class="confirm-btn" id="clear-confirm-yes">Apagar tudo</button>
+              <button type="button" class="link-btn dim-btn" id="clear-confirm-no">Cancelar</button>
+            </span>
+          </div>
+          <p class="save-note" id="save-note" role="status" hidden></p>
+        </section>
+      </div>
+
+      <!-- Compras anteriores -->
+      <section class="history-section" id="history-section" aria-label="Compras anteriores" hidden>
+        <h2>Compras anteriores</h2>
+        <p class="small dim" style="margin-top:2px">Compras guardadas neste aparelho. Ao começar uma nova compra, a atual fica guardada aqui para você voltar quando quiser.</p>
+        <ul class="history-list" id="history-list"></ul>
+      </section>
+
+      <footer class="credits">Desenvolvido por <strong>Marcos de Lima</strong></footer>
+    </main>
+    <script id="app-script">
+    "use strict";
+    /* Calculadora de Desconto por Item — HTML, CSS e JS puro, sem framework.
+       Os valores ficam salvos no navegador do aparelho (localStorage) e as
+       compras anteriores ficam guardadas na seção "Compras anteriores". */
+    var STORAGE_KEY = "calculadora-desconto-por-item-v1";
+    var HISTORY_KEY = "calculadora-desconto-historico-v1";
+    var INSTALLED_KEY = "calculadora-desconto-instalado";
+    var HISTORY_MAX = 20;
+
+    var SEED_STATE = /*__SEED__*/{
+      items: [
+        { id: "item-1", name: "Solda Estanho 60x40 1mm C/ Fluxo Ra", quantity: 1, unitPriceCents: 16160, discountType: "amount", discountPercent: 0, discountCents: 463, discountOn: true, freightCents: 0, freightOn: true },
+        { id: "item-2", name: "Kit C/2 Barras De Led Para Tv 32s6500s", quantity: 1, unitPriceCents: 3289, discountType: "amount", discountPercent: 0, discountCents: 94, discountOn: true, freightCents: 0, freightOn: true },
+        { id: "item-3", name: "Kit Barra De Led Compatível C/ Tv 43lj550", quantity: 1, unitPriceCents: 5229, discountType: "amount", discountPercent: 0, discountCents: 150, discountOn: true, freightCents: 0, freightOn: true }
+      ],
+      couponType: "amount",
+      couponPercent: 0,
+      couponCents: 4000,
+      paidTotalCents: 19971
+    }/*__/SEED__*/;
+
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    /* ---------- dados salvos no aparelho ---------- */
+    var idSeq = 0;
+    function newItemId() { idSeq += 1; return "item-" + Date.now().toString(36) + "-" + idSeq; }
+    function cleanMoney(value) {
+      var n = Math.round(Number(value));
+      if (!isFinite(n) || n < 0) return null;
+      return Math.min(n, 10000000000);
+    }
+    /* Percentual de 0 a 100 com até 2 casas decimais (ex.: 12.5 = 12,5%). */
+    function cleanPercent(value) {
+      var n = Number(value);
+      if (!isFinite(n) || n < 0) return 0;
+      return Math.min(Math.round(n * 100) / 100, 100);
+    }
+    function parsePercent(text) {
+      var cleaned = String(text).replace(/%/g, "").replace(/\s/g, "").replace(",", ".").trim();
+      if (!cleaned || !/^\d+(\.\d*)?$/.test(cleaned)) return null;
+      var value = Number(cleaned);
+      if (!isFinite(value) || value < 0) return null;
+      return Math.min(Math.round(value * 100) / 100, 100);
+    }
+    /* Valida e normaliza um estado vindo do localStorage, do histórico ou do OCR.
+       Estados antigos (desconto, cupom e frete globais em centavos) são
+       convertidos: o desconto e o frete globais viram desconto/frete de cada
+       item (rateados) e o cupom antigo vira o cupom global em R$. */
+    function sanitizeState(raw) {
+      if (!raw || !Array.isArray(raw.items) || !raw.items.length) return null;
+      var legacy = raw.couponType == null && (raw.discountCents != null || raw.couponsCents != null || raw.freightCents != null);
+      var items = raw.items.slice(0, 200).map(function (it) {
+        it = it && typeof it === "object" ? it : {};
+        var qty = parseInt(it.quantity, 10);
+        if (!isFinite(qty) || qty < 1) qty = 1;
+        qty = Math.min(qty, 9999);
+        var unit = cleanMoney(it.unitPriceCents);
+        var discAmount = cleanMoney(it.discountCents);
+        var freight = cleanMoney(it.freightCents);
+        return {
+          id: newItemId(),
+          name: String(it.name == null ? "" : it.name).slice(0, 200),
+          quantity: qty,
+          unitPriceCents: unit == null ? 0 : unit,
+          discountType: it.discountType === "percent" ? "percent" : "amount",
+          discountPercent: cleanPercent(it.discountPercent),
+          discountCents: discAmount == null ? 0 : discAmount,
+          discountOn: it.discountOn !== false,
+          freightCents: freight == null ? 0 : freight,
+          freightOn: it.freightOn !== false
+        };
+      });
+      var paid = raw.paidTotalCents == null || raw.paidTotalCents === "" ? null : cleanMoney(raw.paidTotalCents);
+      var st = {
+        items: items,
+        couponType: raw.couponType === "percent" ? "percent" : "amount",
+        couponPercent: cleanPercent(raw.couponPercent),
+        couponCents: cleanMoney(raw.couponCents) || 0,
+        paidTotalCents: paid
+      };
+      if (legacy) {
+        var lines = items.map(function (it) { return it.quantity * it.unitPriceCents; });
+        var oldDiscount = allocate(cleanMoney(raw.discountCents) || 0, lines);
+        var oldFreight = allocate(cleanMoney(raw.freightCents) || 0, lines);
+        items.forEach(function (it, i) {
+          it.discountType = "amount";
+          it.discountPercent = 0;
+          it.discountCents = oldDiscount[i];
+          it.freightCents = oldFreight[i];
+        });
+        st.couponType = "amount";
+        st.couponPercent = 0;
+        st.couponCents = cleanMoney(raw.couponsCents) || 0;
+      }
+      return st;
+    }
+    function loadSavedState() {
+      try {
+        var raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? sanitizeState(JSON.parse(raw)) : null;
+      } catch (e) { return null; }
+    }
+    function loadHistory() {
+      try {
+        var raw = window.localStorage.getItem(HISTORY_KEY);
+        if (!raw) return [];
+        var list = JSON.parse(raw);
+        if (!Array.isArray(list)) return [];
+        var out = [];
+        list.forEach(function (entry) {
+          if (!entry || typeof entry !== "object") return;
+          var st = sanitizeState(entry.state);
+          if (!st) return;
+          var when = Number(entry.savedAt);
+          if (!isFinite(when) || when <= 0) when = Date.now();
+          out.push({ id: "compra-" + when.toString(36) + "-" + out.length, savedAt: when, state: st });
+        });
+        return out.slice(0, HISTORY_MAX);
+      } catch (e) { return []; }
+    }
+    var state = loadSavedState() || clone(SEED_STATE);
+    var purchaseHistory = loadHistory();
+    function saveHistory() {
+      try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(purchaseHistory)); } catch (e) { /* sem armazenamento */ }
+    }
+
+    /* ---------- formatação e leitura de valores ---------- */
+    function fmt(cents) {
+      var sign = cents < 0 ? "-" : "";
+      var abs = Math.abs(cents);
+      return sign + "R$ " + (abs / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtPlain(cents) {
+      return (cents / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function fmtPct(ratio) {
+      return (ratio * 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+    }
+    /* Número de percentual para o campo de edição (10 → "10", 12,5 → "12,5"). */
+    function fmtPercentInput(value) {
+      return Number(value || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+    }
+    function fmtPercentValue(value) {
+      return fmtPercentInput(value) + "%";
+    }
+    /* Aceita formato brasileiro e alguns casos comuns: 161,60 · 1.234,56 ·
+       1.234 (milhar) · 161.60 (ponto decimal) · R$ 40 */
+    function parseMoneyToCents(text) {
+      var cleaned = String(text).replace(/R\$/gi, "").replace(/\s/g, "").trim();
+      if (!cleaned) return null;
+      var normalized;
+      if (cleaned.indexOf(",") >= 0) {
+        normalized = cleaned.replace(/\./g, "").replace(",", ".");
+      } else if (/^\d{1,3}(\.\d{3})+$/.test(cleaned)) {
+        normalized = cleaned.replace(/\./g, "");
+      } else {
+        normalized = cleaned;
+      }
+      if (!/^\d+(\.\d+)?$/.test(normalized)) return null;
+      var value = Number(normalized);
+      if (!isFinite(value) || value < 0) return null;
+      return Math.min(Math.round(value * 100), 10000000000);
+    }
+    function escapeHtml(text) {
+      return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    /*__CALC_START__*/
+    /* Reparte totalCents proporcionalmente aos pesos, em centavos inteiros,
+       pelo método dos maiores restos — a soma fecha exatamente. */
+    function allocate(totalCents, weights) {
+      var weightSum = weights.reduce(function (a, b) { return a + b; }, 0);
+      if (weightSum <= 0 || totalCents === 0) return weights.map(function () { return 0; });
+      var sign = totalCents < 0 ? -1 : 1;
+      var abs = Math.abs(totalCents);
+      var exact = weights.map(function (w) { return (abs * w) / weightSum; });
+      var parts = exact.map(function (v) { return Math.floor(v); });
+      var remaining = abs - parts.reduce(function (a, b) { return a + b; }, 0);
+      var order = exact.map(function (v, i) { return { i: i, frac: v - Math.floor(v) }; })
+        .sort(function (a, b) { return b.frac - a.frac; });
+      for (var k = 0; k < order.length && remaining > 0; k++) { parts[order[k].i] += 1; remaining -= 1; }
+      return parts.map(function (p) { return p * sign; });
+    }
+    function computeCalc(st) {
+      var lines = st.items.map(function (item) { return item.quantity * item.unitPriceCents; });
+      var subtotal = lines.reduce(function (a, b) { return a + b; }, 0);
+
+      /* Desconto/Cupom da Loja de cada item: % sobre o preço da linha, ou R$
+         direto. Fica limitado ao preço da linha para o item não ficar
+         negativo. Com a chavinha desligada no card, não é aplicado. */
+      var itemPercents = st.items.map(function (item) { return cleanPercent(item.discountPercent); });
+      var itemDiscounts = st.items.map(function (item, i) {
+        if (item.discountOn === false) return 0;
+        var line = lines[i];
+        if (item.discountType === "percent") return Math.min(line, Math.round(line * itemPercents[i] / 100));
+        return Math.min(line, cleanMoney(item.discountCents) || 0);
+      });
+      var itemDiscountTotal = itemDiscounts.reduce(function (a, b) { return a + b; }, 0);
+
+      /* Cupom Global (% ou R$): vale para todos os itens e é calculado sobre
+         o Total sem Desconto (a soma dos preços dos itens). Em % o valor é o
+         percentual do total; em R$ o valor informado é rateado entre os itens
+         na proporção do preço de cada um (fecha exatamente na soma). */
+      var couponType = st.couponType === "percent" ? "percent" : "amount";
+      var couponPercent = cleanPercent(st.couponPercent);
+      var couponRequested = couponType === "percent"
+        ? Math.round(subtotal * couponPercent / 100)
+        : (cleanMoney(st.couponCents) || 0);
+      var couponAlloc = subtotal > 0 ? allocate(couponRequested, lines) : lines.map(function () { return 0; });
+      var couponTotal = couponAlloc.reduce(function (a, b) { return a + b; }, 0);
+
+      var freights = st.items.map(function (item) {
+        return item.freightOn === false ? 0 : (cleanMoney(item.freightCents) || 0);
+      });
+      var freightTotal = freights.reduce(function (a, b) { return a + b; }, 0);
+      /* Subtotal (na loja): preço do item já com o desconto/cupom da loja e o frete. */
+      var storeSubtotals = lines.map(function (line, i) { return line - itemDiscounts[i] + freights[i]; });
+      var finals = storeSubtotals.map(function (value, i) { return value - couponAlloc[i]; });
+      var total = finals.reduce(function (a, b) { return a + b; }, 0);
+
+      /* Percentuais exibidos nos cards: "(10%) R$ 2,00" e "(34,19%) − R$ 13,85".
+         Quando o valor foi informado em R$, o percentual é o equivalente
+         sobre o Total sem Desconto. */
+      function pctOf(amountCents, baseCents) {
+        return baseCents > 0 ? Math.round(amountCents / baseCents * 10000) / 100 : 0;
+      }
+      var couponPercentShown = couponType === "percent" ? couponPercent : pctOf(couponTotal, subtotal);
+      var itemPercentsShown = st.items.map(function (item, i) {
+        return item.discountType === "percent" ? itemPercents[i] : pctOf(itemDiscounts[i], lines[i]);
+      });
+      return {
+        lines: lines, subtotal: subtotal,
+        itemPercents: itemPercents, itemPercentsShown: itemPercentsShown,
+        itemDiscounts: itemDiscounts, itemDiscountTotal: itemDiscountTotal,
+        couponType: couponType, couponPercent: couponPercent, couponPercentShown: couponPercentShown,
+        couponRequested: couponRequested, couponAlloc: couponAlloc, couponTotal: couponTotal,
+        freights: freights, freightTotal: freightTotal, storeSubtotals: storeSubtotals,
+        savings: itemDiscountTotal + couponTotal, freight: freightTotal,
+        finals: finals, total: total
+      };
+    }
+    /*__CALC_END__*/
+
+    /* ---------- elementos ---------- */
+    function $(id) { return document.getElementById(id); }
+    var itemsEl = $("items");
+
+    var saveTimer = null;
+    var pendingSave = false;
+    function writeState() {
+      pendingSave = false;
+      var note = $("save-note");
+      note.hidden = false;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        note.textContent = "Salvo neste aparelho";
+        return true;
+      } catch (e) {
+        note.textContent = "Não consegui salvar neste aparelho — os valores continuam na tela.";
+        return false;
+      }
+    }
+    function scheduleSave() {
+      pendingSave = true;
+      var note = $("save-note");
+      note.hidden = false;
+      note.textContent = "Salvando…";
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(writeState, 300);
+    }
+    /* Grava na hora se o app for fechado/ocultado antes do tempo do debounce. */
+    function flushSave() {
+      if (!pendingSave) return;
+      clearTimeout(saveTimer);
+      writeState();
+    }
+    window.addEventListener("pagehide", flushSave);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") flushSave();
+    });
+
+    /* ---------- compras anteriores ---------- */
+    function stateSignature(st) {
+      return JSON.stringify([
+        st.couponType, st.couponPercent, st.couponCents, st.paidTotalCents,
+        st.items.map(function (it) {
+          return [String(it.name || "").trim(), it.quantity, it.unitPriceCents,
+            it.discountType, it.discountPercent, it.discountCents, it.discountOn !== false,
+            it.freightCents, it.freightOn !== false];
+        })
+      ]);
+    }
+    function isMeaningfulState(st) {
+      if (!st || !st.items) return false;
+      return st.items.some(function (it) {
+        return it.unitPriceCents > 0 || String(it.name || "").trim().length > 0 ||
+          (it.freightOn !== false && it.freightCents > 0) ||
+          (it.discountOn !== false && (it.discountType === "percent" ? it.discountPercent > 0 : it.discountCents > 0));
+      }) || st.couponPercent > 0 || st.couponCents > 0 || st.paidTotalCents != null;
+    }
+    function findHistoryIndex(id) {
+      for (var i = 0; i < purchaseHistory.length; i++) if (purchaseHistory[i].id === id) return i;
+      return -1;
+    }
+    /* Guarda a compra atual no histórico (sem duplicar) antes de trocá-la. */
+    function archiveCurrentState() {
+      if (!isMeaningfulState(state)) return false;
+      var sig = stateSignature(state);
+      for (var i = purchaseHistory.length - 1; i >= 0; i--) {
+        if (stateSignature(purchaseHistory[i].state) === sig) purchaseHistory.splice(i, 1);
+      }
+      purchaseHistory.unshift({ id: "compra-" + Date.now().toString(36) + "-" + (++idSeq), savedAt: Date.now(), state: clone(state) });
+      if (purchaseHistory.length > HISTORY_MAX) purchaseHistory.length = HISTORY_MAX;
+      saveHistory();
+      renderHistory();
+      return true;
+    }
+    function formatDateTime(ts) {
+      var d = new Date(ts);
+      try {
+        return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      } catch (e) { return d.toLocaleString(); }
+    }
+    function renderHistory() {
+      var section = $("history-section"), list = $("history-list");
+      if (!section || !list) return;
+      if (!purchaseHistory.length) { section.hidden = true; list.innerHTML = ""; return; }
+      section.hidden = false;
+      list.innerHTML = purchaseHistory.map(function (entry) {
+        var st = entry.state;
+        var calc = computeCalc(st);
+        var n = st.items.length;
+        var first = st.items[0] && st.items[0].name.trim();
+        var title = first ? first + (n > 1 ? " + " + (n - 1) + (n - 1 === 1 ? " item" : " itens") : "") : (n === 1 ? "Compra sem nome" : n + " itens");
+        var meta = formatDateTime(entry.savedAt) + " · " + (n === 1 ? "1 item" : n + " itens") + " · " + fmt(calc.total);
+        var id = escapeHtml(entry.id), safeTitle = escapeHtml(title);
+        return '<li class="history-item">' +
+          '<div class="history-info">' +
+            '<p class="history-title">' + safeTitle + '</p>' +
+            '<p class="history-meta">' + escapeHtml(meta) + '</p>' +
+          '</div>' +
+          '<div class="history-actions">' +
+            '<button type="button" class="history-btn" data-action="open-history" data-history-id="' + id + '">Abrir</button>' +
+            '<button type="button" class="history-btn danger" data-action="delete-history" data-history-id="' + id + '" aria-label="Excluir compra ' + safeTitle + '">Excluir</button>' +
+          '</div>' +
+        '</li>';
+      }).join("");
+    }
+    function onHistoryClick(e) {
+      var btn = e.target.closest ? e.target.closest("[data-action]") : null;
+      if (!btn) return;
+      var action = btn.getAttribute("data-action");
+      var idx = findHistoryIndex(btn.getAttribute("data-history-id"));
+      if (idx < 0) return;
+      if (action === "delete-history") {
+        purchaseHistory.splice(idx, 1);
+        saveHistory();
+        renderHistory();
+        return;
+      }
+      if (action === "open-history") {
+        var next = sanitizeState(purchaseHistory[idx].state);
+        purchaseHistory.splice(idx, 1);
+        archiveCurrentState(); /* a compra que estava na tela também fica guardada */
+        if (!next) { saveHistory(); renderHistory(); return; }
+        state = next;
+        syncPanelInputs();
+        renderItems();
+        scheduleSave();
+        saveHistory();
+        renderHistory();
+        if (window.scrollTo) window.scrollTo(0, 0);
+      }
+    }
+    var historyListEl = $("history-list");
+    if (historyListEl) historyListEl.addEventListener("click", onHistoryClick);
+
+    /* ---------- itens ---------- */
+    function itemCardHtml(item, i) {
+      var pct = item.discountType === "percent";
+      var discountValue = pct ? fmtPercentInput(item.discountPercent) : fmtPlain(item.discountCents);
+      var discountOn = item.discountOn !== false;
+      var freightOn = item.freightOn !== false;
+      return '<article class="card" data-item-id="' + escapeHtml(item.id) + '">' +
+        '<div class="item-head">' +
+          '<input class="item-name" data-field="name" maxlength="200" placeholder="Item ' + (i + 1) + '" ' +
+            'aria-label="Nome do item ' + (i + 1) + '" value="' + escapeHtml(item.name) + '" />' +
+          '<button type="button" class="remove-btn" data-action="remove" aria-label="Remover ' +
+            escapeHtml(item.name.trim() || ("item " + (i + 1))) + '">×</button>' +
+        '</div>' +
+        '<div class="item-fields">' +
+          '<div><span class="field-label">Qtd.</span>' +
+            '<span class="qty-box qty-stepper">' +
+              '<input class="qty-input money" data-field="quantity" inputmode="numeric" ' +
+                'aria-label="Quantidade do item ' + (i + 1) + '" value="' + item.quantity + '" />' +
+              '<span class="qty-btns">' +
+                '<button type="button" class="step-btn" data-action="qty-up" aria-label="Aumentar a quantidade do item ' + (i + 1) + '" title="Aumentar quantidade">▴</button>' +
+                '<button type="button" class="step-btn" data-action="qty-down" aria-label="Diminuir a quantidade do item ' + (i + 1) + '" title="Diminuir quantidade"' + (item.quantity <= 1 ? " disabled" : "") + '>▾</button>' +
+              '</span>' +
+            '</span></div>' +
+          '<label><span class="field-label" data-role="price-label">' + (item.quantity > 1 ? "Preço unitário" : "Preço") + '</span>' +
+            '<span class="money-box"><span class="money-prefix money">R$</span>' +
+            '<input class="money-input money" data-field="price" inputmode="decimal" placeholder="0,00" ' +
+              'aria-label="Preço do item ' + (i + 1) + '" value="' + fmtPlain(item.unitPriceCents) + '" /></span></label>' +
+        '</div>' +
+        '<div class="item-extra">' +
+          '<div>' +
+            '<span class="field-label"><span>Desconto/Cupom da Loja</span>' +
+              '<span class="seg" role="group" aria-label="Tipo de desconto/cupom da loja do item ' + (i + 1) + '">' +
+                '<button type="button" class="seg-btn" data-action="discount-type" data-type="percent" aria-pressed="' + (pct ? "true" : "false") + '">%</button>' +
+                '<button type="button" class="seg-btn" data-action="discount-type" data-type="amount" aria-pressed="' + (pct ? "false" : "true") + '">R$</button>' +
+              '</span>' +
+            '</span>' +
+            '<span class="money-box' + (discountOn ? "" : " is-off") + '">' +
+              '<button type="button" class="switch" role="switch" aria-checked="' + (discountOn ? "true" : "false") + '" data-action="toggle-discount" ' +
+                'aria-label="Habilitar desconto/cupom da loja do item ' + (i + 1) + '" title="' + (discountOn ? "Desativar desconto/cupom da loja" : "Ativar desconto/cupom da loja") + '">' +
+                '<span class="switch-knob"></span></button>' +
+              '<span class="money-prefix money" data-role="discount-prefix"' + (pct ? " hidden" : "") + '>R$</span>' +
+              '<input class="money-input money" data-field="discount" inputmode="decimal" placeholder="' + (pct ? "0" : "0,00") + '" ' +
+                'aria-label="Desconto/cupom da loja do item ' + (i + 1) + '" value="' + escapeHtml(discountValue) + '"' + (discountOn ? "" : " disabled") + ' />' +
+              '<span class="money-suffix money" data-role="discount-suffix"' + (pct ? "" : " hidden") + '>%</span>' +
+            '</span>' +
+          '</div>' +
+          '<div>' +
+            '<span class="field-label">Frete (R$)</span>' +
+            '<span class="money-box' + (freightOn ? "" : " is-off") + '">' +
+              '<button type="button" class="switch" role="switch" aria-checked="' + (freightOn ? "true" : "false") + '" data-action="toggle-freight" ' +
+                'aria-label="Habilitar frete do item ' + (i + 1) + '" title="' + (freightOn ? "Desativar frete" : "Ativar frete") + '">' +
+                '<span class="switch-knob"></span></button>' +
+              '<span class="money-prefix money">R$</span>' +
+              '<input class="money-input money" data-field="freight" inputmode="decimal" placeholder="0,00" ' +
+                'aria-label="Frete do item ' + (i + 1) + '" value="' + fmtPlain(item.freightCents) + '"' + (freightOn ? "" : " disabled") + ' />' +
+            '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="item-result">' +
+          '<dl class="item-breakdown">' +
+            '<div class="row"><dt>Preço</dt><dd class="money" data-role="b-price"></dd></div>' +
+            '<div class="row green"><dt>Desconto/Cupom da Loja</dt><dd class="money" data-role="b-discount"></dd></div>' +
+            '<div class="row"><dt>Frete</dt><dd class="money" data-role="b-freight"></dd></div>' +
+            '<div class="row subtotal"><dt>Subtotal (na loja)</dt><dd class="money" data-role="b-subtotal"></dd></div>' +
+            '<div class="row green"><dt>Cupom Global</dt><dd class="money" data-role="b-coupon"></dd></div>' +
+            '<div class="row grand"><dt>Fica por</dt><dd class="money" data-role="b-final"></dd></div>' +
+          '</dl>' +
+        '</div>' +
+      '</article>';
+    }
+
+    function renderItems() {
+      itemsEl.innerHTML = state.items.map(itemCardHtml).join("");
+      updateOutputs();
+    }
+
+    function findItem(id) {
+      for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+      return null;
+    }
+
+    itemsEl.addEventListener("input", function (e) {
+      var card = e.target.closest("[data-item-id]");
+      if (!card) return;
+      var item = findItem(card.getAttribute("data-item-id"));
+      if (!item) return;
+      var field = e.target.getAttribute("data-field");
+      if (field === "name") {
+        item.name = e.target.value.slice(0, 200);
+      } else if (field === "quantity") {
+        var digits = e.target.value.replace(/\D/g, "");
+        if (digits) item.quantity = Math.min(Math.max(parseInt(digits, 10), 1), 9999);
+        var qtyDown = card.querySelector("[data-action='qty-down']");
+        if (qtyDown) qtyDown.disabled = item.quantity <= 1;
+      } else if (field === "price") {
+        if (!e.target.value.trim()) item.unitPriceCents = 0;
+        else {
+          var cents = parseMoneyToCents(e.target.value);
+          if (cents != null) item.unitPriceCents = cents;
+        }
+      } else if (field === "discount") {
+        if (item.discountType === "percent") {
+          if (!e.target.value.trim()) item.discountPercent = 0;
+          else {
+            var pctValue = parsePercent(e.target.value);
+            if (pctValue != null) item.discountPercent = pctValue;
+          }
+        } else if (!e.target.value.trim()) item.discountCents = 0;
+        else {
+          var discCents = parseMoneyToCents(e.target.value);
+          if (discCents != null) item.discountCents = discCents;
+        }
+      } else if (field === "freight") {
+        if (!e.target.value.trim()) item.freightCents = 0;
+        else {
+          var freightCents = parseMoneyToCents(e.target.value);
+          if (freightCents != null) item.freightCents = freightCents;
+        }
+      } else return;
+      updateOutputs();
+      scheduleSave();
+    });
+
+    itemsEl.addEventListener("focusin", function (e) {
+      if (e.target.matches && e.target.matches(".qty-input, .money-input")) e.target.select();
+    });
+    itemsEl.addEventListener("focusout", function (e) {
+      var card = e.target.closest ? e.target.closest("[data-item-id]") : null;
+      if (!card) return;
+      var item = findItem(card.getAttribute("data-item-id"));
+      if (!item) return;
+      var field = e.target.getAttribute("data-field");
+      if (field === "quantity") e.target.value = item.quantity;
+      if (field === "price") e.target.value = fmtPlain(item.unitPriceCents);
+      if (field === "discount") {
+        e.target.value = item.discountType === "percent"
+          ? fmtPercentInput(item.discountPercent)
+          : fmtPlain(item.discountCents);
+      }
+      if (field === "freight") e.target.value = fmtPlain(item.freightCents);
+    });
+
+    itemsEl.addEventListener("click", function (e) {
+      /* Setinhas: aumenta ou diminui a quantidade do item (mínimo 1). */
+      var stepBtn = e.target.closest("[data-action='qty-up'], [data-action='qty-down']");
+      if (stepBtn) {
+        var stepCard = stepBtn.closest("[data-item-id]");
+        var stepItem = stepCard && findItem(stepCard.getAttribute("data-item-id"));
+        if (stepItem) {
+          var delta = stepBtn.getAttribute("data-action") === "qty-up" ? 1 : -1;
+          stepItem.quantity = Math.min(Math.max(stepItem.quantity + delta, 1), 9999);
+          var qtyInput = stepCard.querySelector("[data-field='quantity']");
+          if (qtyInput) qtyInput.value = stepItem.quantity;
+          var downBtn = stepCard.querySelector("[data-action='qty-down']");
+          if (downBtn) downBtn.disabled = stepItem.quantity <= 1;
+          updateOutputs();
+          scheduleSave();
+        }
+        return;
+      }
+      /* Chavinha: liga/desliga o desconto da loja ou o frete do item. */
+      var toggleBtn = e.target.closest("[data-action='toggle-discount'], [data-action='toggle-freight']");
+      if (toggleBtn) {
+        var toggleCard = toggleBtn.closest("[data-item-id]");
+        var toggleItem = toggleCard && findItem(toggleCard.getAttribute("data-item-id"));
+        if (toggleItem) {
+          if (toggleBtn.getAttribute("data-action") === "toggle-discount") {
+            toggleItem.discountOn = toggleItem.discountOn === false;
+          } else {
+            toggleItem.freightOn = toggleItem.freightOn === false;
+          }
+          renderItems();
+          scheduleSave();
+        }
+        return;
+      }
+      /* Alternar o desconto do item entre % e R$. */
+      var typeBtn = e.target.closest("[data-action='discount-type']");
+      if (typeBtn) {
+        var typeCard = typeBtn.closest("[data-item-id]");
+        var typeItem = typeCard && findItem(typeCard.getAttribute("data-item-id"));
+        if (typeItem) {
+          typeItem.discountType = typeBtn.getAttribute("data-type") === "percent" ? "percent" : "amount";
+          renderItems();
+          scheduleSave();
+        }
+        return;
+      }
+      var btn = e.target.closest("[data-action='remove']");
+      if (!btn || state.items.length <= 1) return;
+      var card = btn.closest("[data-item-id]");
+      var id = card.getAttribute("data-item-id");
+      state.items = state.items.filter(function (i) { return i.id !== id; });
+      renderItems();
+      scheduleSave();
+    });
+
+    $("add-item").addEventListener("click", function () {
+      state.items.push(blankItem());
+      renderItems();
+      scheduleSave();
+      var names = itemsEl.querySelectorAll(".item-name");
+      if (names.length) names[names.length - 1].focus();
+    });
+
+    /* ---------- painel: cupom global e total pago ---------- */
+    function bindMoneyInput(id, get, set, allowEmpty) {
+      var input = $(id);
+      input.addEventListener("focus", function () { input.select(); });
+      input.addEventListener("input", function () {
+        if (!input.value.trim()) set(allowEmpty ? null : 0);
+        else {
+          var cents = parseMoneyToCents(input.value);
+          if (cents != null) set(cents);
+        }
+        updateOutputs();
+        scheduleSave();
+      });
+      input.addEventListener("blur", function () {
+        var cents = get();
+        input.value = cents == null ? "" : fmtPlain(cents);
+      });
+    }
+    bindMoneyInput("in-paid", function () { return state.paidTotalCents; },
+      function (v) { state.paidTotalCents = v; }, true);
+
+    /* Campo do cupom global: interpreta como % ou R$ conforme o tipo escolhido. */
+    var couponInput = $("in-coupon");
+    couponInput.addEventListener("focus", function () { couponInput.select(); });
+    couponInput.addEventListener("input", function () {
+      if (state.couponType === "percent") {
+        if (!couponInput.value.trim()) state.couponPercent = 0;
+        else {
+          var pctValue = parsePercent(couponInput.value);
+          if (pctValue != null) state.couponPercent = pctValue;
+        }
+      } else if (!couponInput.value.trim()) state.couponCents = 0;
+      else {
+        var cents = parseMoneyToCents(couponInput.value);
+        if (cents != null) state.couponCents = cents;
+      }
+      updateOutputs();
+      scheduleSave();
+    });
+    couponInput.addEventListener("blur", function () {
+      couponInput.value = state.couponType === "percent"
+        ? fmtPercentInput(state.couponPercent)
+        : fmtPlain(state.couponCents);
+    });
+    function onCouponTypeClick(e) {
+      var type = e.currentTarget.getAttribute("data-type") === "percent" ? "percent" : "amount";
+      if (state.couponType === type) return;
+      state.couponType = type;
+      syncPanelInputs();
+      updateOutputs();
+      scheduleSave();
+    }
+    $("coupon-type-percent").addEventListener("click", onCouponTypeClick);
+    $("coupon-type-amount").addEventListener("click", onCouponTypeClick);
+
+    function syncPanelInputs() {
+      var couponPct = state.couponType === "percent";
+      $("coupon-type-percent").setAttribute("aria-pressed", couponPct ? "true" : "false");
+      $("coupon-type-amount").setAttribute("aria-pressed", couponPct ? "false" : "true");
+      $("coupon-unit-prefix").hidden = couponPct;
+      $("coupon-unit-suffix").hidden = !couponPct;
+      couponInput.placeholder = couponPct ? "0" : "0,00";
+      couponInput.value = couponPct ? fmtPercentInput(state.couponPercent) : fmtPlain(state.couponCents);
+      $("in-paid").value = state.paidTotalCents == null ? "" : fmtPlain(state.paidTotalCents);
+    }
+
+    /* ---------- resultados ---------- */
+    function updateOutputs() {
+      var calc = computeCalc(state);
+
+      $("hero-total").textContent = fmt(calc.total);
+      $("hero-sub").textContent = "de " + fmt(calc.subtotal) + " em produtos";
+
+      var stamp = $("stamp");
+      if (calc.savings > 0) {
+        stamp.hidden = false;
+        $("stamp-label").textContent = "Você economizou";
+        $("stamp-value").textContent = fmt(calc.savings);
+        var ratio = calc.subtotal > 0 ? calc.savings / calc.subtotal : 0;
+        $("stamp-pct").textContent = fmtPct(ratio) + " da compra";
+      } else stamp.hidden = true;
+
+      var paidCheck = $("paid-check");
+      if (state.paidTotalCents != null) {
+        paidCheck.hidden = false;
+        var diff = calc.total - state.paidTotalCents;
+        paidCheck.textContent = diff === 0
+          ? "✓ Confere com o total pago de " + fmt(state.paidTotalCents) + "."
+          : "Diferença de " + fmt(Math.abs(diff)) + " para o total pago de " + fmt(state.paidTotalCents) + " — confira os valores.";
+      } else paidCheck.hidden = true;
+
+      var neg = $("neg-alert");
+      var semPreco = calc.subtotal === 0 && (calc.couponRequested > 0 || calc.itemDiscountTotal > 0);
+      neg.hidden = !(calc.total < 0 || semPreco);
+      neg.textContent = semPreco
+        ? "Os itens estão sem preço, então o desconto e o cupom não puderam ser aplicados. Confira os preços dos itens."
+        : "O cupom é maior que o valor dos itens, por isso o total ficou negativo. Confira o cupom e os preços.";
+      $("sum-item-discounts").textContent = fmt(calc.itemDiscountTotal);
+      $("sum-item-freight").textContent = fmt(calc.freightTotal);
+
+      $("t-subtotal").textContent = fmt(calc.subtotal);
+      $("t-discounts").textContent = "− " + fmt(calc.itemDiscountTotal);
+      $("t-coupon").textContent = "− " + fmt(calc.couponTotal);
+      $("t-freight").textContent = calc.freightTotal === 0 ? "Grátis" : fmt(calc.freightTotal);
+      $("t-total").textContent = fmt(calc.total);
+
+      /* Abaixo do Cupom Global: se o cupom é em %, mostra quanto ele vale em
+         R$; se é em R$, mostra quanto equivale em %. Sempre em relação ao
+         Valor Total (a soma dos preços dos itens, sem desconto). */
+      $("coupon-hint").textContent = calc.couponType === "percent"
+        ? "Equivale a " + fmt(calc.couponTotal) + " do Valor Total (" + fmt(calc.subtotal) + ")"
+        : "Equivale a " + fmtPercentValue(calc.couponPercentShown) + " do Valor Total (" + fmt(calc.subtotal) + ")";
+
+      var cards = itemsEl.querySelectorAll("[data-item-id]");
+      cards.forEach(function (card, i) {
+        var item = state.items[i];
+        if (!item) return;
+        var line = calc.lines[i], discount = calc.itemDiscounts[i], freightPart = calc.freights[i];
+        var couponPart = calc.couponAlloc[i], final = calc.finals[i];
+        card.querySelector("[data-role='price-label']").textContent = item.quantity > 1 ? "Preço unitário" : "Preço";
+        card.querySelector("[data-role='b-price']").innerHTML = fmt(line) +
+          (item.quantity > 1
+            ? '<span class="item-unit money">' + item.quantity + " × " + fmt(item.unitPriceCents) + "</span>"
+            : "");
+        /* Desconto/Cupom da Loja: "(10%) R$ 2,00". Cupom Global: "(34,19%) − R$ 13,85". */
+        card.querySelector("[data-role='b-discount']").textContent =
+          "(" + fmtPercentValue(calc.itemPercentsShown[i]) + ") " + fmt(discount);
+        card.querySelector("[data-role='b-freight']").textContent = fmt(freightPart);
+        card.querySelector("[data-role='b-subtotal']").textContent = fmt(calc.storeSubtotals[i]);
+        card.querySelector("[data-role='b-coupon']").textContent =
+          "(" + fmtPercentValue(calc.couponPercentShown) + ") − " + fmt(couponPart);
+        card.querySelector("[data-role='b-final']").innerHTML = fmt(final) +
+          (item.quantity > 1
+            ? '<span class="item-unit money">' + fmt(Math.round(final / item.quantity)) + " por unidade</span>"
+            : "");
+        var removeBtn = card.querySelector("[data-action='remove']");
+        removeBtn.disabled = state.items.length <= 1;
+      });
+    }
+
+    /* Item e compra em branco (para "Adicionar item", "Nova compra" e "Apagar todos os dados"). */
+    function blankItem() {
+      return {
+        id: newItemId(), name: "", quantity: 1, unitPriceCents: 0,
+        discountType: "amount", discountPercent: 0, discountCents: 0, discountOn: true,
+        freightCents: 0, freightOn: true
+      };
+    }
+    function blankState() {
+      return {
+        items: [blankItem()],
+        couponType: "amount", couponPercent: 0, couponCents: 0, paidTotalCents: null
+      };
+    }
+
+    function applyState(next) {
+      state = sanitizeState(next) || blankState();
+      syncPanelInputs();
+      renderItems();
+      scheduleSave();
+    }
+
+    /* ---------- copiar resumo / nova compra / restaurar ---------- */
+    $("copy-btn").addEventListener("click", function () {
+      var calc = computeCalc(state);
+      var lines = ["Desconto por item", ""];
+      state.items.forEach(function (item, i) {
+        var name = item.name.trim() || ("Item " + (i + 1));
+        var qty = item.quantity > 1 ? item.quantity + " × " + fmt(item.unitPriceCents) + " = " : "";
+        var equation = qty + fmt(calc.lines[i]);
+        if (calc.itemDiscounts[i] !== 0) {
+          equation += " − desconto/cupom da loja (" + fmtPercentValue(calc.itemPercentsShown[i]) + ") " +
+            fmt(calc.itemDiscounts[i]);
+        }
+        if (calc.freights[i] !== 0) equation += " + frete " + fmt(calc.freights[i]);
+        equation += " = subtotal na loja " + fmt(calc.storeSubtotals[i]);
+        if (calc.couponAlloc[i] !== 0) {
+          equation += " − cupom global (" + fmtPercentValue(calc.couponPercentShown) + ") " +
+            fmt(calc.couponAlloc[i]);
+        }
+        lines.push(name + ": " + equation + " = fica por " + fmt(calc.finals[i]));
+      });
+      lines.push("", "Total sem Desconto: " + fmt(calc.subtotal),
+        "Soma Desc/Cupom das Lojas: − " + fmt(calc.itemDiscountTotal),
+        "Soma dos fretes: " + (calc.freightTotal === 0 ? "grátis" : fmt(calc.freightTotal)),
+        "Cupom Global: (" + fmtPercentValue(calc.couponPercentShown) + ") − " + fmt(calc.couponTotal),
+        "Total com Desconto: " + fmt(calc.total));
+      var text = lines.join("\n");
+      var btn = $("copy-btn");
+      function done() {
+        btn.textContent = "Resumo copiado ✓";
+        setTimeout(function () { btn.textContent = "Copiar resumo"; }, 2500);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+      } else { fallbackCopy(text); done(); }
+    });
+    function fallbackCopy(text) {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); } catch (e) { /* sem área de transferência */ }
+      area.remove();
+    }
+
+    $("new-btn").addEventListener("click", function () {
+      $("side-actions").hidden = true;
+      $("confirm-wrap").hidden = false;
+    });
+    $("confirm-no").addEventListener("click", function () {
+      $("confirm-wrap").hidden = true;
+      $("side-actions").hidden = false;
+    });
+    $("confirm-yes").addEventListener("click", function () {
+      $("confirm-wrap").hidden = true;
+      $("side-actions").hidden = false;
+      archiveCurrentState();
+      applyState(blankState());
+    });
+
+    /* Apaga a compra atual e todas as compras anteriores e começa do zero. */
+    function clearAllData() {
+      clearTimeout(saveTimer);
+      pendingSave = false;
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+        window.localStorage.removeItem(HISTORY_KEY);
+      } catch (e) { /* sem armazenamento */ }
+      purchaseHistory = [];
+      state = blankState();
+      syncPanelInputs();
+      renderItems();
+      renderHistory();
+      /* Grava o estado vazio para a compra de exemplo não voltar ao recarregar. */
+      if (writeState()) $("save-note").textContent = "Dados apagados — começando do zero";
+    }
+    $("clear-all-btn").addEventListener("click", function () {
+      $("side-actions").hidden = true;
+      $("confirm-wrap").hidden = true;
+      $("clear-confirm-wrap").hidden = false;
+    });
+    $("clear-confirm-no").addEventListener("click", function () {
+      $("clear-confirm-wrap").hidden = true;
+      $("side-actions").hidden = false;
+    });
+    $("clear-confirm-yes").addEventListener("click", function () {
+      $("clear-confirm-wrap").hidden = true;
+      $("side-actions").hidden = false;
+      clearAllData();
+    });
+
+    /* ---------- leitura da imagem (OCR no aparelho) ---------- */
+    /*__PARSER_START__*/
+    function normalizeText(s) {
+      return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+    var MONEY_TOKEN_RE = /-?\s*(?:R\$\s*)?-?\s*\d{1,3}(?:\.\d{3})*,\d{2}|-?\s*R\$\s*-?\s*\d+(?![\d.,])/g;
+    function moneyTokensIn(line) {
+      var tokens = [];
+      var re = new RegExp(MONEY_TOKEN_RE.source, "g");
+      var m;
+      while ((m = re.exec(line)) !== null) {
+        var raw = m[0];
+        var negative = raw.indexOf("-") >= 0;
+        var cleaned = raw.replace(/R\$/gi, "").replace(/[-\s]/g, "");
+        var cents;
+        if (cleaned.indexOf(",") >= 0) {
+          var parts = cleaned.split(",");
+          cents = parseInt(parts[0].replace(/\./g, ""), 10) * 100 + parseInt((parts[1] + "00").slice(0, 2), 10);
+        } else {
+          cents = parseInt(cleaned.replace(/\./g, ""), 10) * 100;
+        }
+        if (isFinite(cents)) tokens.push({ cents: negative ? -cents : cents, index: m.index, raw: raw });
+      }
+      return tokens;
+    }
+
+    /* Interpreta o texto lido da imagem de uma compra (print de loja,
+       resumo de pedido, cupom) e monta o estado da calculadora.
+       Devolve { ok:true, state, warnings } ou { ok:false }. */
+    function parsePurchaseText(rawText) {
+      var lines = String(rawText || "").split(/\r?\n/)
+        .map(function (l) { return l.replace(/\s+/g, " ").trim(); })
+        .filter(function (l) { return l.length > 0; });
+      if (!lines.length) return { ok: false };
+
+      var consumed = lines.map(function () { return false; });
+      var discount = null, coupons = null, freight = null, paidTotal = null, subtotalSeen = null;
+      var bareTotalLines = [];
+
+      function valueOnLineOrNext(i) {
+        var tokens = moneyTokensIn(lines[i]);
+        if (tokens.length) return Math.abs(tokens[tokens.length - 1].cents);
+        if (i + 1 < lines.length) {
+          var next = moneyTokensIn(lines[i + 1]);
+          var nextNorm = normalizeText(lines[i + 1]);
+          /* só pega o valor da linha seguinte se ela for praticamente só o valor */
+          if (next.length && nextNorm.replace(/r\$|[\d.,\s-]/g, "").length <= 2) {
+            consumed[i + 1] = true;
+            return Math.abs(next[next.length - 1].cents);
+          }
+        }
+        return null;
+      }
+
+      var i, norm;
+      for (i = 0; i < lines.length; i++) {
+        norm = normalizeText(lines[i]);
+        var isInstallment = /\bsem juros\b|\bparcel|em ate \d+x|\d+x de\b/.test(norm);
+        if (isInstallment) { consumed[i] = true; continue; }
+        if (/\bcupom|\bcupons\b/.test(norm) && coupons === null) {
+          coupons = valueOnLineOrNext(i); consumed[i] = true; continue;
+        }
+        if (/\bdesconto\b/.test(norm) && discount === null) {
+          discount = valueOnLineOrNext(i); consumed[i] = true; continue;
+        }
+        if (/\bfrete\b|\benvio\b/.test(norm) && freight === null) {
+          consumed[i] = true;
+          if (/gratis/.test(norm)) { freight = 0; continue; }
+          var fv = valueOnLineOrNext(i);
+          if (fv !== null) freight = fv;
+          continue;
+        }
+        if (/\bsubtotal\b|total d[eo]s? produtos|total em produtos|valor d[eo]s? produtos|produtos\s*\(\d+\)/.test(norm) && subtotalSeen === null) {
+          subtotalSeen = valueOnLineOrNext(i); consumed[i] = true; continue;
+        }
+        if (/total pago|voce pagou|valor pago|total da compra|total do pedido|total a pagar|valor a pagar|valor total|total final|total da nota/.test(norm) && paidTotal === null) {
+          paidTotal = valueOnLineOrNext(i); consumed[i] = true; continue;
+        }
+        /* "Total ..." sozinho (ex.: "Total R$ 199,71") é tratado depois da
+           varredura: vale o último que tiver valor; a linha é sempre consumida
+           para não virar item. */
+        if (/^total\b/.test(norm)) {
+          consumed[i] = true;
+          bareTotalLines.push(i);
+          continue;
+        }
+      }
+      for (i = 0; i < bareTotalLines.length; i++) {
+        var bareValue = valueOnLineOrNext(bareTotalLines[i]);
+        if (paidTotal === null && bareValue !== null) paidTotal = bareValue;
+      }
+
+      /* Palavras de interface que não são nomes de produto. Cuidado: não
+         incluir nomes que aparecem em produtos (ex.: "cartão"). */
+      var NOISE_RE = /chegar|vendedor|loja oficial|comprar novamente|em estoque|ultimas unidades|gratis|% off|\boff\b|\bpix\b|boleto|devolu|resumo|detalhe|pedido|compra realizada|obrigado|endereco|pagamento|forma de|nota fiscal|acompanhar|status|cancelar|ajuda|fale|voltar|continuar|finalizar/;
+      var items = [];
+      var lineTotals = [];
+      var nameBuffer = [];
+      var qtyBuffer = 1;
+      var lastFlush = null; /* { index, line } do último item lido */
+
+      /* flushItem devolve true quando criou o item. priceCents é o total da
+         linha, exceto quando priceIsUnit é true ("3x R$ 29,90" = preço unitário). */
+      function flushItem(priceCents, quantity, priceIsUnit) {
+        var name = nameBuffer.join(" ").replace(/\s+/g, " ")
+          .replace(/^[-–—•·|]+/, "").replace(/[-–—•·|]+$/, "").trim();
+        nameBuffer = [];
+        var qty = Math.min(Math.max(quantity || 1, 1), 9999);
+        if (priceCents <= 0) return false;
+        if (name.replace(/[^a-zA-ZÀ-ÿ]/g, "").length < 3) return false;
+        var unit = priceIsUnit ? priceCents : (qty > 1 ? Math.round(priceCents / qty) : priceCents);
+        items.push({
+          id: "item-" + (items.length + 1) + "-" + Date.now().toString(36),
+          name: name.slice(0, 160),
+          quantity: qty,
+          unitPriceCents: unit
+        });
+        lineTotals.push(priceIsUnit ? priceCents * qty : priceCents);
+        return true;
+      }
+
+      for (i = 0; i < lines.length; i++) {
+        if (consumed[i]) continue;
+        norm = normalizeText(lines[i]);
+        var qtyMatchX = norm.match(/^(\d+)\s*x\b/);
+        var qtyMatchUnit = norm.match(/(\d+)\s*(unidade|unidades|unid|un)\b/) ||
+          norm.match(/quantidade[:\s]*(\d+)/);
+        var qtyMatch = qtyMatchX || qtyMatchUnit;
+        var tokens = moneyTokensIn(lines[i]);
+
+        if (tokens.length) {
+          /* Preço do item: último valor não negativo da linha (ignora
+             "-R$ 7,07" de desconto na mesma linha). */
+          var chosen = null;
+          for (var t = tokens.length - 1; t >= 0; t--) {
+            if (tokens[t].cents >= 0) { chosen = tokens[t]; break; }
+          }
+          if (!chosen) chosen = tokens[tokens.length - 1];
+          var before = lines[i].slice(0, tokens[0].index)
+            .replace(/R\$\s*$/i, "").replace(/[-–—:]\s*$/, "").trim();
+          var beforeNorm = normalizeText(before);
+          if (before && before.replace(/[^a-zA-ZÀ-ÿ]/g, "").length >= 3 && !NOISE_RE.test(beforeNorm)) {
+            nameBuffer.push(before);
+          }
+          var qty = 1;
+          if (qtyMatch) { qty = Math.min(Math.max(parseInt(qtyMatch[1], 10), 1), 9999); qtyBuffer = 1; }
+          else if (qtyBuffer > 1) { qty = qtyBuffer; qtyBuffer = 1; }
+          var priceIsUnit = !!(qtyMatchX && tokens.length === 1 && qty > 1);
+          var created = flushItem(Math.abs(chosen.cents), qty, priceIsUnit);
+          lastFlush = created ? { index: items.length - 1, line: i } : null;
+          continue;
+        }
+        if (qtyMatch && norm.replace(/[\d\s]/g, "").length <= 14) {
+          var q = Math.min(Math.max(parseInt(qtyMatch[1], 10), 1), 9999);
+          /* "3 unidades" logo abaixo do preço pertence ao item anterior. */
+          if (q > 1 && lastFlush && lastFlush.line === i - 1 && items[lastFlush.index] &&
+              items[lastFlush.index].quantity === 1 && nameBuffer.length === 0) {
+            var prev = items[lastFlush.index];
+            prev.unitPriceCents = Math.round(lineTotals[lastFlush.index] / q);
+            prev.quantity = q;
+            lastFlush = null;
+          } else {
+            qtyBuffer = q;
+          }
+          continue;
+        }
+        if (NOISE_RE.test(norm)) continue;
+        if (/^\d{1,2}[\/\-]\d{1,2}([\/\-]\d{2,4})?$/.test(norm)) continue;
+        if (lines[i].replace(/[^a-zA-ZÀ-ÿ]/g, "").length < 2) continue;
+        nameBuffer.push(lines[i]);
+        if (nameBuffer.length > 4) nameBuffer.shift();
+        lastFlush = null;
+      }
+
+      if (!items.length) return { ok: false };
+
+      /* O OCR lê desconto, cupom e frete globais. O desconto e o frete lidos
+         são rateados como desconto/frete de cada item; o cupom vira o cupom
+         global em R$, que vale para todos os itens. */
+      var readLines = lineTotals.slice();
+      var discountAlloc = allocate(discount || 0, readLines);
+      var freightAlloc = allocate(freight || 0, readLines);
+      items.forEach(function (it, idx) {
+        it.discountType = "amount";
+        it.discountPercent = 0;
+        it.discountCents = discountAlloc[idx];
+        it.freightCents = freightAlloc[idx];
+      });
+      var nextState = {
+        items: items,
+        couponType: "amount",
+        couponPercent: 0,
+        couponCents: coupons || 0,
+        paidTotalCents: paidTotal
+      };
+      var warnings = [];
+      var calc = computeCalc(nextState);
+      if (subtotalSeen !== null && Math.abs(calc.subtotal - subtotalSeen) > 1) {
+        warnings.push("a soma dos itens lidos (" + fmt(calc.subtotal) + ") não bate com o subtotal da imagem (" + fmt(subtotalSeen) + ")");
+      }
+      if (paidTotal !== null && Math.abs(calc.total - paidTotal) > 1) {
+        warnings.push("o total calculado (" + fmt(calc.total) + ") difere do total pago lido (" + fmt(paidTotal) + ")");
+      }
+      return { ok: true, state: nextState, warnings: warnings };
+    }
+    /*__PARSER_END__*/
+
+    var selectedFile = null;
+    var previewUrl = null;
+    var reading = false;
+
+    function showImgMsg(kind, text) {
+      var msg = $("img-msg");
+      msg.hidden = false;
+      msg.className = "msg " + (kind === "ok" ? "msg-ok" : kind === "error" ? "msg-error" : "msg-info");
+      msg.setAttribute("role", kind === "error" ? "alert" : "status");
+      msg.textContent = text;
+    }
+    function hideImgMsg() { $("img-msg").hidden = true; }
+
+    function clearImageSelection() {
+      selectedFile = null;
+      if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
+      $("preview-wrap").hidden = true;
+      $("image-actions").hidden = false;
+      $("file-input").value = "";
+      $("camera-input").value = "";
+    }
+
+    function selectImage(file, autoRead) {
+      if (!file) return;
+      if (file.type && file.type.indexOf("image/") !== 0) {
+        showImgMsg("error", "Escolha um arquivo de imagem: um print ou foto da compra.");
+        return;
+      }
+      hideImgMsg();
+      selectedFile = file;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      $("preview-img").src = previewUrl;
+      $("preview-name").textContent = file.name || "Foto da compra";
+      $("preview-wrap").hidden = false;
+      $("image-actions").hidden = true;
+      if (autoRead) readSelectedImage();
+    }
+
+    $("camera-btn").addEventListener("click", function () { $("camera-input").click(); });
+    $("file-btn").addEventListener("click", function () { $("file-input").click(); });
+    $("retake-btn").addEventListener("click", function () { if (!reading) $("camera-input").click(); });
+    $("swap-btn").addEventListener("click", function () { if (!reading) $("file-input").click(); });
+    $("cancel-img-btn").addEventListener("click", function () { if (!reading) { clearImageSelection(); hideImgMsg(); } });
+    $("read-btn").addEventListener("click", function () { readSelectedImage(); });
+    $("camera-input").addEventListener("change", function (e) { selectImage(e.target.files && e.target.files[0], true); });
+    $("file-input").addEventListener("change", function (e) { selectImage(e.target.files && e.target.files[0], false); });
+
+    var dropZone = $("drop-zone");
+    dropZone.addEventListener("dragover", function (e) { e.preventDefault(); });
+    dropZone.addEventListener("drop", function (e) {
+      e.preventDefault();
+      var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      selectImage(file, false);
+    });
+
+    function loadTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      return new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        script.onload = function () {
+          if (window.Tesseract) resolve(window.Tesseract);
+          else reject(new Error("ocr-load"));
+        };
+        script.onerror = function () { reject(new Error("ocr-load")); };
+        document.head.appendChild(script);
+      });
+    }
+
+    /* Amplia imagens pequenas (ajuda o OCR) e limita as muito grandes. */
+    function prepareImageBlob(file) {
+      return new Promise(function (resolve, reject) {
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var w = img.naturalWidth, h = img.naturalHeight;
+            var scale = Math.min(2600 / Math.max(w, h), Math.max(1, 1600 / Math.max(w, h)));
+            if (Math.max(w, h) >= 1600) scale = Math.min(1, 2600 / Math.max(w, h));
+            var canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(w * scale));
+            canvas.height = Math.max(1, Math.round(h * scale));
+            var ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error("encode")); }, "image/png");
+          } catch (err) { URL.revokeObjectURL(url); reject(err); }
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("load")); };
+        img.src = url;
+      });
+    }
+
+    function setReadingUI(on, label) {
+      reading = on;
+      var btn = $("read-btn");
+      btn.disabled = on;
+      btn.textContent = on ? (label || "Lendo e atualizando…") : "Ler imagem e atualizar tudo";
+      $("retake-btn").disabled = on;
+      $("swap-btn").disabled = on;
+      $("cancel-img-btn").disabled = on;
+    }
+
+    function readSelectedImage() {
+      if (!selectedFile || reading) return;
+      var file = selectedFile;
+      setReadingUI(true, "Preparando a leitura…");
+      showImgMsg("info", "Lendo a imagem no aparelho… Na primeira vez, o leitor de texto (OCR) é baixado e pode demorar um pouco.");
+
+      loadTesseract().then(function (Tesseract) {
+        return prepareImageBlob(file).then(function (blob) {
+          return Tesseract.createWorker("por", 1, {
+            logger: function (m) {
+              if (m.status === "recognizing text") {
+                setReadingUI(true, "Lendo a imagem… " + Math.round((m.progress || 0) * 100) + "%");
+              } else if (m.status && m.status.indexOf("loading") === 0) {
+                setReadingUI(true, "Baixando o leitor de texto…");
+              }
+            }
+          }).then(function (worker) {
+            return worker.recognize(blob).then(function (result) {
+              return worker.terminate().then(function () { return result.data.text; });
+            }, function (err) {
+              return worker.terminate().then(function () { throw err; });
+            });
+          });
+        });
+      }).then(function (text) {
+        setReadingUI(false);
+        $("ocr-text").textContent = text || "(nenhum texto lido)";
+        $("ocr-details").hidden = false;
+        var parsed = parsePurchaseText(text);
+        if (!parsed.ok) {
+          showImgMsg("error", "Não consegui identificar itens e preços nessa imagem. Nada foi apagado — tente um print ou foto com os valores bem visíveis, ou confira o texto lido abaixo.");
+          return;
+        }
+        var previousSaved = archiveCurrentState();
+        applyState(parsed.state);
+        clearImageSelection();
+        var n = parsed.state.items.length;
+        var readCalc = computeCalc(parsed.state);
+        var message = "Atualizado pela imagem: " + n + (n === 1 ? " item lido" : " itens lidos") +
+          ", descontos dos itens de " + fmt(readCalc.itemDiscountTotal) +
+          ", cupom de " + fmt(readCalc.couponTotal) +
+          ", frete " + (readCalc.freightTotal === 0 ? "grátis" : fmt(readCalc.freightTotal)) +
+          (parsed.state.paidTotalCents != null ? ", total pago de " + fmt(parsed.state.paidTotalCents) : "") + ".";
+        if (parsed.warnings.length) {
+          message += " Confira: " + parsed.warnings.join("; ") + ". Ajuste os valores se a leitura errou algo.";
+        }
+        if (previousSaved) message += " A compra anterior ficou guardada em “Compras anteriores”.";
+        showImgMsg(parsed.warnings.length ? "error" : "ok", message);
+      }).catch(function () {
+        setReadingUI(false);
+        showImgMsg("error", "Não consegui ler essa imagem. Verifique a internet (o leitor de texto é baixado na primeira leitura) e tente de novo com os valores bem visíveis. Os valores atuais foram mantidos.");
+      });
+    }
+
+    /* ---------- instalar como aplicativo (o botão some depois de instalar) ---------- */
+    var deferredInstall = null;
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    function isStandalone() {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    }
+    function wasInstalledHere() {
+      try { return window.localStorage.getItem(INSTALLED_KEY) === "1"; } catch (e) { return false; }
+    }
+    function updateInstallButton() {
+      var btn = $("install-btn");
+      if (!btn) return;
+      if (isStandalone() || wasInstalledHere()) { btn.hidden = true; return; }
+      btn.hidden = !(deferredInstall || isIOS);
+    }
+    function markInstalled() {
+      try { window.localStorage.setItem(INSTALLED_KEY, "1"); } catch (e) { /* sem armazenamento */ }
+      deferredInstall = null;
+      $("install-btn").hidden = true;
+      $("install-hint").hidden = true;
+    }
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredInstall = e;
+      /* Se o navegador voltou a oferecer a instalação, o app não está instalado. */
+      try { window.localStorage.removeItem(INSTALLED_KEY); } catch (err) { /* sem armazenamento */ }
+      $("install-hint").hidden = true;
+      updateInstallButton();
+    });
+    window.addEventListener("appinstalled", markInstalled);
+
+    $("install-btn").addEventListener("click", function () {
+      if (deferredInstall) {
+        var promptEvent = deferredInstall;
+        deferredInstall = null;
+        promptEvent.prompt();
+        promptEvent.userChoice.then(function (choice) {
+          if (choice && choice.outcome === "accepted") markInstalled();
+          else updateInstallButton();
+        }, function () { updateInstallButton(); });
+        return;
+      }
+      if (isIOS) {
+        var hint = $("install-hint");
+        hint.hidden = false;
+        hint.textContent = "Para instalar no iPhone ou iPad: toque no botão Compartilhar e depois em “Adicionar à Tela de Início”.";
+      }
+    });
+
+    if (window.matchMedia) {
+      var standaloneQuery = window.matchMedia("(display-mode: standalone)");
+      var onStandaloneChange = function () { updateInstallButton(); };
+      if (standaloneQuery.addEventListener) standaloneQuery.addEventListener("change", onStandaloneChange);
+      else if (standaloneQuery.addListener) standaloneQuery.addListener(onStandaloneChange);
+    }
+
+    /* ---------- início ---------- */
+    syncPanelInputs();
+    renderItems();
+    renderHistory();
+    $("save-note").hidden = false;
+    $("save-note").textContent = "Os valores ficam salvos neste aparelho";
+    updateInstallButton();
+    if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () { /* segue sem offline */ });
+      });
+    }
+    </script>
+  </body>
+</html>

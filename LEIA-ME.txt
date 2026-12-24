@@ -1,0 +1,68 @@
+Calculadora de Desconto por Item — PWA em HTML, CSS e JS puro
+==============================================================
+
+Desenvolvido por Marcos de Lima.
+
+Arquivos:
+  index.html            o app inteiro (HTML + CSS + JS em um arquivo só)
+  manifest.webmanifest  dados do aplicativo instalável
+  sw.js                 service worker (funciona sem internet depois de instalado)
+  icon-192.png          ícone do app
+  icon-512.png          ícone do app (grande)
+
+Como usar no computador:
+  1. Sirva esta pasta com um servidor local, por exemplo:
+       python -m http.server 8000
+     e abra http://localhost:8000
+  2. Para instalar no celular (Android/Chrome), publique a pasta em uma
+     hospedagem HTTPS gratuita (GitHub Pages, Netlify ou Cloudflare Pages).
+  3. Abra o endereço publicado e toque em "Instalar app". O botão desaparece
+     depois que o app é instalado.
+     No iPhone/iPad (Safari): Compartilhar > "Adicionar à Tela de Início".
+  4. Por regra dos navegadores, um PWA só instala a partir de HTTPS ou de
+     localhost. Abrindo o index.html direto do arquivo, a calculadora
+     funciona, mas não instala e não tem modo offline.
+
+Como os valores são calculados:
+  - Cada item tem: quantidade (com setinhas para aumentar/diminuir),
+    preço, desconto/cupom da loja (% ou R$) e frete (R$). Cada um desses
+    dois últimos tem uma chavinha para ligar/desligar sem perder o valor
+    digitado. O desconto em % é sobre o preço do item (quantidade x preço);
+    o desconto em R$ é um valor fixo do item. O frete do item é somado ao
+    valor final dele.
+  - Na lateral ficam: a Soma Desc/Cupom das Lojas (só leitura), o Cupom
+    Global (em % ou R$, vale para todos os itens), a Soma dos fretes (só
+    leitura) e o Total pago para conferência.
+  - O Cupom Global é calculado sobre o Total sem Desconto (a soma dos
+    preços dos itens): em % é o percentual desse total; em R$ o valor é
+    rateado entre os itens na proporção do preço de cada um. Abaixo da
+    caixa do cupom aparece a equivalência em relação ao Valor Total: se o
+    cupom for em %, mostra quanto vale em R$ ("Equivale a R$ 10,00 do
+    Valor Total (R$ 300,00)"); se for em R$, mostra quanto equivale em %
+    ("Equivale a 3,33% do Valor Total (R$ 300,00)"). Em cada item, o
+    cupom é dividido na proporção do preço do item e aparece como
+    "(percentual) R$ valor".
+  - Cada card mostra: Preço, Desconto/Cupom da Loja como "(10%) R$ 2,00",
+    Frete, Subtotal (na loja) = Preço - Desconto/Cupom da Loja + Frete,
+    Cupom Global como "(percentual) - R$ valor" e Fica por = Subtotal
+    (na loja) - Cupom Global. Quando o valor foi digitado em R$, o
+    percentual mostrado é o equivalente (sobre o preço do item, no caso
+    do desconto da loja; sobre o Total sem Desconto, no caso do cupom).
+  - No resumo da lateral: Total sem Desconto (soma dos preços), Soma
+    Desc/Cupom das Lojas, Cupom Global, Soma dos fretes e Total com
+    Desconto.
+  - Ao ler uma imagem (OCR), o desconto e o frete lidos da compra são
+    rateados como desconto e frete de cada item, e o cupom lido vira o
+    cupom global em R$.
+
+Dados salvos:
+  - Os valores ficam salvos no navegador do aparelho (localStorage) e são
+    restaurados ao abrir o app de novo.
+  - Ao iniciar uma nova compra, a compra atual fica guardada em
+    "Compras anteriores", de onde pode ser aberta ou excluída.
+  - O botão "Apagar todos os dados" exclui a compra atual e todas as
+    compras anteriores guardadas neste aparelho, começando do zero.
+  - A leitura da foto/câmera usa OCR (Tesseract.js) no próprio aparelho:
+    precisa de internet só na primeira leitura, para baixar o leitor; a
+    foto não é enviada para nenhum servidor. Confira os valores lidos,
+    porque o OCR pode errar algum número.
