@@ -275,6 +275,74 @@
       }
       .history-btn.danger { border-color: transparent; background: transparent; color: var(--dim); font-weight: 400; padding: 8px 10px; }
 
+      /* Modal do resumo */
+      .modal-backdrop {
+        position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+        padding: 12px; background: rgba(8, 22, 24, .58);
+        -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+      }
+      .modal {
+        display: flex; flex-direction: column; width: 100%; max-width: 460px;
+        max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
+        background: var(--surface); color: var(--text); border-radius: 16px;
+        box-shadow: 0 18px 50px rgba(0, 0, 0, .3); overflow: hidden;
+      }
+      .modal-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        padding: 10px 10px 10px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+      }
+      .modal-head h2 { font-size: 1.125rem; }
+      .modal-close {
+        width: 40px; height: 40px; flex-shrink: 0; border: 0; border-radius: 10px; background: transparent;
+        color: var(--dim); font: inherit; font-size: 1.5rem; line-height: 1; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .modal-close:hover { background: var(--surface-alt); color: var(--text); }
+      .modal-body {
+        padding: 14px 16px 16px; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+      }
+      .sum-list { display: grid; gap: 10px; }
+      .sum-item { border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; }
+      .sum-name {
+        margin: 0; padding: 9px 12px; font-weight: 700; font-size: .9375rem; line-height: 1.3;
+        background: var(--surface-alt); border-bottom: 1px solid var(--border); overflow-wrap: anywhere;
+      }
+      .sum-grid { display: grid; grid-template-columns: minmax(50px, .7fr) 1fr 1fr; }
+      .sum-th {
+        padding: 5px 6px; font-size: .6875rem; font-weight: 700; letter-spacing: .04em;
+        text-transform: uppercase; color: var(--dim); border-bottom: 1px solid var(--border);
+        text-align: center; white-space: nowrap;
+      }
+      .sum-td {
+        padding: 9px 6px; font-size: .9375rem; font-weight: 600; text-align: center; white-space: nowrap;
+      }
+      .sum-th + .sum-th, .sum-td + .sum-td { border-left: 1px solid var(--border); }
+      .sum-totals {
+        margin: 16px 0 0; border-top: 1px dashed var(--border); padding-top: 12px;
+        display: grid; gap: 6px; font-size: .875rem;
+      }
+      .sum-totals .row { display: flex; justify-content: space-between; gap: 12px; }
+      .sum-totals dt { color: var(--dim); }
+      .sum-totals dd { margin: 0; white-space: nowrap; }
+      .sum-totals .green dt, .sum-totals .green dd { color: var(--green); }
+      .sum-totals .grand {
+        border-top: 1px solid var(--border); padding-top: 8px; margin-top: 2px; font-size: 1rem; font-weight: 700;
+      }
+      .sum-totals .grand dt { color: var(--text); }
+      .modal-foot {
+        display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+        padding: 12px 16px; border-top: 1px solid var(--border); background: var(--surface); flex-shrink: 0;
+      }
+      .modal-foot .btn { min-height: 44px; padding: 10px 18px; }
+      .modal-msg { margin-right: auto; font-size: .8125rem; color: var(--green); }
+      @media (max-width: 420px) {
+        .modal-backdrop { padding: 8px; }
+        .modal-foot { flex-wrap: wrap; }
+        .modal-msg { flex-basis: 100%; order: -1; margin: 0; }
+        .modal-msg:empty { display: none; }
+        .modal-foot .btn { flex: 1; padding: 10px 12px; }
+      }
+
       /* Créditos */
       .credits { text-align: center; font-size: .8125rem; color: var(--dim); margin-top: 8px; padding: 12px 0 4px; }
       .credits strong { color: var(--text); font-weight: 600; }
@@ -410,7 +478,7 @@
             <div class="row grand"><dt>Total com Desconto</dt><dd id="t-total"></dd></div>
           </dl>
 
-          <button type="button" class="btn btn-primary full-btn" id="copy-btn">Copiar resumo</button>
+          <button type="button" class="btn btn-primary full-btn" id="summary-btn">Mostrar Resumo</button>
 
           <div class="side-actions" id="side-actions">
             <button type="button" class="link-btn" id="new-btn">Nova compra</button>
@@ -443,6 +511,23 @@
 
       <footer class="credits">Desenvolvido por <strong>Marcos de Lima</strong></footer>
     </main>
+
+    <!-- Modal do resumo -->
+    <div class="modal-backdrop" id="summary-backdrop" hidden>
+      <div class="modal" id="summary-modal" role="dialog" aria-modal="true" aria-labelledby="summary-title">
+        <div class="modal-head">
+          <h2 id="summary-title">Resumo</h2>
+          <button type="button" class="modal-close" id="summary-close" aria-label="Fechar resumo">×</button>
+        </div>
+        <div class="modal-body" id="summary-body"></div>
+        <div class="modal-foot">
+          <span class="modal-msg" id="summary-msg" role="status"></span>
+          <button type="button" class="btn btn-outline" id="summary-copy">Copiar</button>
+          <button type="button" class="btn btn-primary" id="summary-done">Fechar</button>
+        </div>
+      </div>
+    </div>
+
     <script id="app-script">
     "use strict";
     /* Calculadora de Desconto por Item — HTML, CSS e JS puro, sem framework.
@@ -1186,8 +1271,9 @@
       scheduleSave();
     }
 
-    /* ---------- copiar resumo / nova compra / restaurar ---------- */
-    $("copy-btn").addEventListener("click", function () {
+    /* ---------- resumo (modal) e cópia em texto ---------- */
+    /* Texto do resumo para copiar (botão Copiar dentro do modal). */
+    function summaryText() {
       var calc = computeCalc(state);
       var lines = ["Desconto por item", ""];
       state.items.forEach(function (item, i) {
@@ -1211,11 +1297,86 @@
         "Soma dos fretes: " + (calc.freightTotal === 0 ? "grátis" : fmt(calc.freightTotal)),
         "Cupom Global: (" + fmtPercentValue(calc.couponPercentShown) + ") − " + fmt(calc.couponTotal),
         "Total com Desconto: " + fmt(calc.total));
-      var text = lines.join("\n");
-      var btn = $("copy-btn");
+      return lines.join("\n");
+    }
+    /* Conteúdo do modal: para cada item, o nome em cima e, abaixo, uma
+       tabelinha com Qtd, Unit. (preço unitário) e Subt. (quantidade × preço). */
+    function summaryHtml() {
+      var calc = computeCalc(state);
+      var html = '<div class="sum-list">';
+      state.items.forEach(function (item, i) {
+        var name = escapeHtml(item.name.trim() || ("Item " + (i + 1)));
+        html += '<article class="sum-item">' +
+          '<p class="sum-name">' + name + '</p>' +
+          '<div class="sum-grid">' +
+            '<span class="sum-th">Qtd</span><span class="sum-th">Unit.</span><span class="sum-th">Subt.</span>' +
+            '<span class="sum-td money">' + item.quantity + '</span>' +
+            '<span class="sum-td money">' + fmt(item.unitPriceCents) + '</span>' +
+            '<span class="sum-td money">' + fmt(calc.lines[i]) + '</span>' +
+          '</div></article>';
+      });
+      html += '</div>' +
+        '<dl class="sum-totals money">' +
+          '<div class="row"><dt>Total sem Desconto</dt><dd>' + fmt(calc.subtotal) + '</dd></div>' +
+          '<div class="row green"><dt>Soma Desc/Cupom das Lojas</dt><dd>− ' + fmt(calc.itemDiscountTotal) + '</dd></div>' +
+          '<div class="row green"><dt>Cupom Global</dt><dd>− ' + fmt(calc.couponTotal) + '</dd></div>' +
+          '<div class="row"><dt>Soma dos fretes</dt><dd>' + (calc.freightTotal === 0 ? "Grátis" : fmt(calc.freightTotal)) + '</dd></div>' +
+          '<div class="row grand"><dt>Total com Desconto</dt><dd>' + fmt(calc.total) + '</dd></div>' +
+        '</dl>';
+      return html;
+    }
+    var summaryOpener = null;
+    var summaryMsgTimer = null;
+    function openSummary() {
+      $("summary-body").innerHTML = summaryHtml();
+      $("summary-backdrop").hidden = false;
+      $("summary-body").scrollTop = 0;
+      $("summary-msg").textContent = "";
+      $("summary-copy").textContent = "Copiar";
+      summaryOpener = document.activeElement && document.activeElement !== document.body
+        ? document.activeElement : $("summary-btn");
+      document.body.style.overflow = "hidden";
+      $("summary-close").focus();
+    }
+    function closeSummary() {
+      if ($("summary-backdrop").hidden) return;
+      $("summary-backdrop").hidden = true;
+      document.body.style.overflow = "";
+      clearTimeout(summaryMsgTimer);
+      $("summary-msg").textContent = "";
+      if (summaryOpener && summaryOpener.focus) summaryOpener.focus();
+      summaryOpener = null;
+    }
+    $("summary-btn").addEventListener("click", openSummary);
+    $("summary-close").addEventListener("click", closeSummary);
+    $("summary-done").addEventListener("click", closeSummary);
+    $("summary-backdrop").addEventListener("click", function (e) {
+      if (e.target === this) closeSummary();
+    });
+    document.addEventListener("keydown", function (e) {
+      var backdrop = $("summary-backdrop");
+      if (backdrop.hidden) return;
+      if (e.key === "Escape") { closeSummary(); return; }
+      /* Mantém o foco do teclado dentro do modal. */
+      if (e.key === "Tab") {
+        var focusables = $("summary-modal").querySelectorAll("button");
+        if (!focusables.length) return;
+        var first = focusables[0], last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    $("summary-copy").addEventListener("click", function () {
+      var btn = $("summary-copy");
+      var text = summaryText();
       function done() {
-        btn.textContent = "Resumo copiado ✓";
-        setTimeout(function () { btn.textContent = "Copiar resumo"; }, 2500);
+        btn.textContent = "Copiado ✓";
+        $("summary-msg").textContent = "Resumo copiado.";
+        clearTimeout(summaryMsgTimer);
+        summaryMsgTimer = setTimeout(function () {
+          btn.textContent = "Copiar";
+          $("summary-msg").textContent = "";
+        }, 2500);
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
@@ -1711,9 +1872,27 @@
     $("save-note").hidden = false;
     $("save-note").textContent = "Os valores ficam salvos neste aparelho";
     updateInstallButton();
+    /* ---------- service worker: sempre a versão mais atual ---------- */
     if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
+      var hadSwController = !!navigator.serviceWorker.controller;
+      var swReloading = false;
+      /* Quando um service worker novo assume o controle, recarrega uma vez
+         para o app passar a usar a versão nova (o estado é salvo ao sair). */
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadSwController || swReloading) return;
+        swReloading = true;
+        window.location.reload();
+      });
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js").catch(function () { /* segue sem offline */ });
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+          /* Procura atualização ao abrir, ao voltar para o app e a cada 30 min. */
+          var checkUpdate = function () {
+            if (document.visibilityState === "visible") reg.update().catch(function () {});
+          };
+          checkUpdate();
+          document.addEventListener("visibilitychange", checkUpdate);
+          setInterval(checkUpdate, 30 * 60 * 1000);
+        }).catch(function () { /* segue sem offline */ });
       });
     }
     </script>

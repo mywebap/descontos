@@ -51,6 +51,13 @@ Como os valores são calculados:
   - No resumo da lateral: Total sem Desconto (soma dos preços), Soma
     Desc/Cupom das Lojas, Cupom Global, Soma dos fretes e Total com
     Desconto.
+  - O botão "Mostrar Resumo" (na lateral) abre uma janela com o resumo:
+    para cada item, o nome em cima e uma tabelinha com Qtd (quantidade),
+    Unit. (preço unitário) e Subt. (quantidade × preço unitário); abaixo,
+    os totais (Total sem Desconto, Soma Desc/Cupom das Lojas, Cupom
+    Global, Soma dos fretes e Total com Desconto). Na janela dá para
+    copiar o resumo em texto ou fechar (botão Fechar, ×, tocar fora ou
+    tecla Esc).
   - Ao ler uma imagem (OCR), o desconto e o frete lidos da compra são
     rateados como desconto e frete de cada item, e o cupom lido vira o
     cupom global em R$.
@@ -66,3 +73,11 @@ Dados salvos:
     precisa de internet só na primeira leitura, para baixar o leitor; a
     foto não é enviada para nenhum servidor. Confira os valores lidos,
     porque o OCR pode errar algum número.
+
+Atualizações e modo offline (service worker):
+  - O sw.js busca sempre a versão mais atual na rede; o cache fica só
+    como reserva para quando não há internet. Ao abrir o app, ao voltar
+    para ele e a cada 30 minutos o app procura uma versão nova do sw.js;
+    quando ela assume o controle, a página recarrega uma vez.
+  - Ao publicar arquivos novos, aumente o número em CACHE (sw.js) para o
+    cache offline também ser renovado.
