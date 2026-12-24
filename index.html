@@ -139,7 +139,7 @@
       .remove-btn:disabled { opacity: .3; cursor: default; }
       .item-fields { display: grid; grid-template-columns: 124px 1fr; gap: 10px; margin-top: 12px; align-items: end; }
       @media (min-width: 640px) { .item-fields { grid-template-columns: 120px 1fr; gap: 12px; } }
-      .field-label { display: flex; justify-content: space-between; align-items: baseline; font-size: .875rem; color: var(--dim); margin-bottom: 4px; }
+      .field-label { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 6px; font-size: .875rem; color: var(--dim); margin-bottom: 4px; }
       .field-hint { font-size: .75rem; font-weight: 600; color: var(--green); }
       .money-box {
         display: flex; align-items: center; gap: 4px; background: var(--surface);
@@ -177,16 +177,17 @@
       .step-btn:disabled { opacity: .25; cursor: default; background: transparent; }
       .step-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
       .field-help { margin-top: 4px; font-size: .75rem; color: var(--dim); line-height: 1.35; }
-      .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); vertical-align: middle; }
+      .seg { display: inline-flex; flex-shrink: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); vertical-align: middle; }
       .seg-btn {
-        border: 0; background: transparent; color: var(--dim); font: inherit; font-size: .75rem; font-weight: 700;
-        padding: 4px 8px; min-height: 30px; min-width: 32px; cursor: pointer; line-height: 1;
+        flex-shrink: 0; border: 0; background: transparent; color: var(--dim); font: inherit; font-size: .75rem; font-weight: 700;
+        padding: 4px 8px; min-height: 30px; min-width: 32px; cursor: pointer; line-height: 1; white-space: nowrap;
       }
       .seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
       .item-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; align-items: end; }
+      .item-extra > div { min-width: 0; }
       @media (min-width: 640px) { .item-extra { gap: 12px; margin-top: 12px; } }
       @media (max-width: 340px) { .item-extra { grid-template-columns: 1fr; } }
-      .item-extra .field-label { align-items: center; gap: 6px; min-height: 30px; margin-bottom: 6px; }
+      .item-extra .field-label { align-items: center; gap: 4px 6px; min-height: 30px; margin-bottom: 6px; }
       .money-input, .qty-input {
         width: 100%; min-width: 0; min-height: 44px; font: inherit; font-size: 1rem; color: var(--text);
         background: transparent; border: 0; outline: none; text-align: right; padding: 8px 0;
@@ -211,6 +212,22 @@
         border: 2px dashed var(--border); background: transparent; font: inherit;
         font-weight: 600; color: var(--accent); cursor: pointer;
       }
+      /* Painel lateral: visual próprio (faixa colorida e fundo tingido),
+         diferente dos cards dos itens e da seção de OCR. */
+      .side-panel {
+        background: var(--surface-alt); border: 2px solid var(--accent); border-radius: 18px;
+        padding: 0 14px 16px; overflow: hidden; box-shadow: 0 8px 24px rgba(13, 59, 62, .10);
+      }
+      .side-panel > h2 {
+        margin: 0 -14px 14px; padding: 12px 14px; background: var(--accent); color: var(--on-accent);
+        font-size: 1rem; letter-spacing: .01em;
+      }
+      @media (min-width: 640px) {
+        .side-panel { padding: 0 20px 20px; border-radius: 20px; }
+        .side-panel > h2 { margin: 0 -20px 18px; padding: 14px 20px; font-size: 1.0625rem; }
+      }
+      .side-panel .readonly-box { background: var(--surface); }
+      .side-panel .totals { border-top-color: var(--border); }
       .side-fields { display: grid; gap: 12px; margin-top: 12px; }
       @media (min-width: 640px) { .side-fields { gap: 16px; margin-top: 16px; } }
       .readonly-box {
@@ -436,7 +453,7 @@
         </section>
 
         <!-- Desconto, cupom e frete -->
-        <section class="card side-panel" aria-label="Desconto, cupom e frete" style="margin-bottom:0">
+        <section class="side-panel" aria-label="Desconto, cupom e frete" style="margin-bottom:0">
           <h2>Desconto, cupom e frete</h2>
           <div class="side-fields">
             <div class="readonly-box">
@@ -540,9 +557,9 @@
 
     var SEED_STATE = /*__SEED__*/{
       items: [
-        { id: "item-1", name: "Solda Estanho 60x40 1mm C/ Fluxo Ra", quantity: 1, unitPriceCents: 16160, discountType: "amount", discountPercent: 0, discountCents: 463, discountOn: true, freightCents: 0, freightOn: true },
-        { id: "item-2", name: "Kit C/2 Barras De Led Para Tv 32s6500s", quantity: 1, unitPriceCents: 3289, discountType: "amount", discountPercent: 0, discountCents: 94, discountOn: true, freightCents: 0, freightOn: true },
-        { id: "item-3", name: "Kit Barra De Led Compatível C/ Tv 43lj550", quantity: 1, unitPriceCents: 5229, discountType: "amount", discountPercent: 0, discountCents: 150, discountOn: true, freightCents: 0, freightOn: true }
+        { id: "item-1", name: "Solda Estanho 60x40 1mm C/ Fluxo Ra", quantity: 1, unitPriceCents: 16160, discountType: "amount", discountPercent: 0, discountCents: 463, discountOn: true, freightCents: 0, freightOn: false },
+        { id: "item-2", name: "Kit C/2 Barras De Led Para Tv 32s6500s", quantity: 1, unitPriceCents: 3289, discountType: "amount", discountPercent: 0, discountCents: 94, discountOn: true, freightCents: 0, freightOn: false },
+        { id: "item-3", name: "Kit Barra De Led Compatível C/ Tv 43lj550", quantity: 1, unitPriceCents: 5229, discountType: "amount", discountPercent: 0, discountCents: 150, discountOn: true, freightCents: 0, freightOn: false }
       ],
       couponType: "amount",
       couponPercent: 0,
@@ -586,19 +603,25 @@
         if (!isFinite(qty) || qty < 1) qty = 1;
         qty = Math.min(qty, 9999);
         var unit = cleanMoney(it.unitPriceCents);
+        var discType = it.discountType === "percent" ? "percent" : "amount";
+        var discPercent = cleanPercent(it.discountPercent);
         var discAmount = cleanMoney(it.discountCents);
+        var discValue = discType === "percent" ? discPercent : (discAmount == null ? 0 : discAmount);
         var freight = cleanMoney(it.freightCents);
+        var freightValue = freight == null ? 0 : freight;
+        /* Padrão das chavinhas: valor zero fica desligado; com valor, ligado
+           (a menos que tenha sido desligado de propósito, preservando o valor). */
         return {
           id: newItemId(),
           name: String(it.name == null ? "" : it.name).slice(0, 200),
           quantity: qty,
           unitPriceCents: unit == null ? 0 : unit,
-          discountType: it.discountType === "percent" ? "percent" : "amount",
-          discountPercent: cleanPercent(it.discountPercent),
+          discountType: discType,
+          discountPercent: discPercent,
           discountCents: discAmount == null ? 0 : discAmount,
-          discountOn: it.discountOn !== false,
-          freightCents: freight == null ? 0 : freight,
-          freightOn: it.freightOn !== false
+          discountOn: discValue > 0 && it.discountOn !== false,
+          freightCents: freightValue,
+          freightOn: freightValue > 0 && it.freightOn !== false
         };
       });
       var paid = raw.paidTotalCents == null || raw.paidTotalCents === "" ? null : cleanMoney(raw.paidTotalCents);
@@ -618,6 +641,8 @@
           it.discountPercent = 0;
           it.discountCents = oldDiscount[i];
           it.freightCents = oldFreight[i];
+          it.discountOn = it.discountCents > 0;
+          it.freightOn = it.freightCents > 0;
         });
         st.couponType = "amount";
         st.couponPercent = 0;
@@ -649,7 +674,7 @@
         return out.slice(0, HISTORY_MAX);
       } catch (e) { return []; }
     }
-    var state = loadSavedState() || clone(SEED_STATE);
+    var state = loadSavedState() || sanitizeState(clone(SEED_STATE));
     var purchaseHistory = loadHistory();
     function saveHistory() {
       try { window.localStorage.setItem(HISTORY_KEY, JSON.stringify(purchaseHistory)); } catch (e) { /* sem armazenamento */ }
@@ -975,6 +1000,28 @@
       '</article>';
     }
 
+    /* Valor atual do desconto do item conforme o tipo escolhido (% ou R$). */
+    function discountValueOf(item) {
+      return item.discountType === "percent"
+        ? cleanPercent(item.discountPercent)
+        : (cleanMoney(item.discountCents) || 0);
+    }
+    /* Atualiza a chavinha e a caixa do campo sem redesenhar o card inteiro. */
+    function syncCardSwitch(card, item, kind) {
+      var on = kind === "discount" ? item.discountOn !== false : item.freightOn !== false;
+      var btn = card.querySelector("[data-action='" + (kind === "discount" ? "toggle-discount" : "toggle-freight") + "']");
+      if (!btn) return;
+      btn.setAttribute("aria-checked", on ? "true" : "false");
+      btn.title = kind === "discount"
+        ? (on ? "Desativar desconto/cupom da loja" : "Ativar desconto/cupom da loja")
+        : (on ? "Desativar frete" : "Ativar frete");
+      var box = btn.closest(".money-box");
+      if (!box) return;
+      if (on) box.classList.remove("is-off"); else box.classList.add("is-off");
+      var input = box.querySelector(".money-input");
+      if (input) input.disabled = !on;
+    }
+
     function renderItems() {
       itemsEl.innerHTML = state.items.map(itemCardHtml).join("");
       updateOutputs();
@@ -1042,8 +1089,28 @@
         e.target.value = item.discountType === "percent"
           ? fmtPercentInput(item.discountPercent)
           : fmtPlain(item.discountCents);
+        /* Sem valor, a chavinha volta para desligada (a menos que o foco
+           esteja indo para a própria chavinha, que o usuário está tocando). */
+        var toDiscSwitch = e.relatedTarget && e.relatedTarget.closest &&
+          e.relatedTarget.closest("[data-action='toggle-discount']") === card.querySelector("[data-action='toggle-discount']");
+        if (!toDiscSwitch && item.discountOn !== false && discountValueOf(item) === 0) {
+          item.discountOn = false;
+          syncCardSwitch(card, item, "discount");
+          updateOutputs();
+          scheduleSave();
+        }
       }
-      if (field === "freight") e.target.value = fmtPlain(item.freightCents);
+      if (field === "freight") {
+        e.target.value = fmtPlain(item.freightCents);
+        var toFreightSwitch = e.relatedTarget && e.relatedTarget.closest &&
+          e.relatedTarget.closest("[data-action='toggle-freight']") === card.querySelector("[data-action='toggle-freight']");
+        if (!toFreightSwitch && item.freightOn !== false && (cleanMoney(item.freightCents) || 0) === 0) {
+          item.freightOn = false;
+          syncCardSwitch(card, item, "freight");
+          updateOutputs();
+          scheduleSave();
+        }
+      }
     });
 
     itemsEl.addEventListener("click", function (e) {
@@ -1087,6 +1154,8 @@
         var typeItem = typeCard && findItem(typeCard.getAttribute("data-item-id"));
         if (typeItem) {
           typeItem.discountType = typeBtn.getAttribute("data-type") === "percent" ? "percent" : "amount";
+          /* O novo tipo começa ligado se já tiver valor e desligado se estiver zerado. */
+          typeItem.discountOn = discountValueOf(typeItem) > 0;
           renderItems();
           scheduleSave();
         }
@@ -1253,8 +1322,8 @@
     function blankItem() {
       return {
         id: newItemId(), name: "", quantity: 1, unitPriceCents: 0,
-        discountType: "amount", discountPercent: 0, discountCents: 0, discountOn: true,
-        freightCents: 0, freightOn: true
+        discountType: "amount", discountPercent: 0, discountCents: 0, discountOn: false,
+        freightCents: 0, freightOn: false
       };
     }
     function blankState() {

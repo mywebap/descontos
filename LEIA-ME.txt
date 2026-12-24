@@ -25,14 +25,19 @@ Como usar no computador:
 
 Como os valores são calculados:
   - Cada item tem: quantidade (com botões − e + para diminuir/aumentar),
-    preço, desconto/cupom da loja (% ou R$) e frete (R$). Cada um desses
-    dois últimos tem uma chavinha para ligar/desligar sem perder o valor
-    digitado. O desconto em % é sobre o preço do item (quantidade x preço);
-    o desconto em R$ é um valor fixo do item. O frete do item é somado ao
-    valor final dele.
-  - Na lateral ficam: a Soma Desc/Cupom das Lojas (só leitura), o Cupom
-    Global (em % ou R$, vale para todos os itens), a Soma dos fretes (só
-    leitura) e o Total pago para conferência.
+    preço, desconto/cupom da loja (% ou R$; a alternância mostra os dois)
+    e frete (R$). Cada um desses dois últimos tem uma chavinha para
+    ligar/desligar sem perder o valor digitado. Por padrão, a chavinha
+    fica desligada quando o valor é zero e ligada quando já existe algum
+    valor; ao limpar o campo e sair dele, ela volta a desligar. O desconto
+    em % é sobre o preço do item (quantidade x preço); o desconto em R$ é
+    um valor fixo do item. O frete do item é somado ao valor final dele.
+  - Na lateral, o painel "Desconto, cupom e frete" tem visual próprio
+    (faixa colorida no título, borda e fundo diferenciados) para não se
+    confundir com os cards dos itens. Nele ficam: a Soma Desc/Cupom das
+    Lojas (só leitura), o Cupom Global (em % ou R$, vale para todos os
+    itens), a Soma dos fretes (só leitura) e o Total pago para
+    conferência.
   - O Cupom Global é calculado sobre o Total sem Desconto (a soma dos
     preços dos itens): em % é o percentual desse total; em R$ o valor é
     rateado entre os itens na proporção do preço de cada um. Abaixo da
